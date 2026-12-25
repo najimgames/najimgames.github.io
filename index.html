@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Download games created by Najim in APK format." />
+<link rel="icon" href="data:," />
+<title>Najim Games — Created by Najim</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #4a1630;
+    background:
+      radial-gradient(560px 380px at 12% -60px, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
+      radial-gradient(640px 420px at 105% 12%, rgba(255,183,213,.75), rgba(255,183,213,0) 70%),
+      radial-gradient(520px 460px at -10% 78%, rgba(255,214,232,.8), rgba(255,214,232,0) 70%),
+      linear-gradient(160deg, #fff5f9 0%, #ffe4ef 42%, #ffd3e6 100%);
+    min-height: 100vh;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    -webkit-tap-highlight-color: transparent;
+  }
+  a { color: inherit; }
+  button, input, textarea { font: inherit; }
+  button, .btn { min-height: 44px; cursor: pointer; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255, 240, 247, .78);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 6px 24px rgba(219, 84, 143, .12);
+  }
+  .header-in { display: flex; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+  .dp {
+    width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #ff8fbf, 0 6px 16px rgba(219,84,143,.35);
+  }
+  .brand { min-width: 0; flex: 1; }
+  .brand h1 { margin: 0; font-size: 1.22rem; line-height: 1.15; letter-spacing: -.01em; }
+  .brand p { margin: 2px 0 0; font-size: .86rem; color: #9c4a70; font-weight: 600; }
+  .insta-top {
+    flex: none; display: inline-flex; align-items: center; gap: 7px;
+    text-decoration: none; font-weight: 700; font-size: .86rem; color: #fff;
+    padding: 9px 14px; border-radius: 999px; min-height: 40px;
+    background: linear-gradient(45deg, #feda75, #fa7e1e 28%, #d62976 58%, #962fbf 82%, #4f5bd5);
+    box-shadow: 0 6px 16px rgba(214,41,118,.35);
+  }
+  .insta-top svg { width: 18px; height: 18px; flex: none; }
+  @media (max-width: 480px) { .insta-top span { display: none; } .insta-top { padding: 9px 11px; } }
+
+  /* ---------- Hero + search ---------- */
+  .hero { text-align: center; padding: 34px 0 8px; }
+  .hero h2 { margin: 0; font-size: clamp(1.7rem, 6vw, 2.6rem); line-height: 1.12; letter-spacing: -.02em; }
+  .hero h2 .accent {
+    background: linear-gradient(92deg, #e91e7f, #ff7eb0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { margin: 10px auto 0; max-width: 520px; color: #8a4166; font-size: 1rem; line-height: 1.5; }
+  .search-row { display: flex; gap: 10px; max-width: 620px; margin: 22px auto 0; }
+  .search-box {
+    flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0;
+    background: rgba(255,255,255,.62);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 16px; padding: 0 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 22px rgba(219,84,143,.14);
+  }
+  .search-box svg { width: 19px; height: 19px; flex: none; color: #c2548a; }
+  .search-box input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+    min-height: 48px; font-size: 1rem; color: #4a1630;
+  }
+  .search-box input::placeholder { color: #b97d9b; }
+  .add-toggle {
+    flex: none; border: 0; border-radius: 16px; padding: 0 18px;
+    font-weight: 800; color: #fff; font-size: .95rem;
+    background: linear-gradient(135deg, #ff5da2, #e91e7f);
+    box-shadow: 0 10px 22px rgba(233,30,127,.32);
+  }
+  .add-toggle:active, .btn-download:active, .insta-big:active { transform: translateY(1px); }
+  @media (max-width: 520px) {
+    .search-row { flex-direction: column; }
+    .add-toggle { min-height: 48px; }
+  }
+
+  /* ---------- Add game form ---------- */
+  .panel {
+    max-width: 680px; margin: 18px auto 0; padding: 20px;
+    background: rgba(255,255,255,.58);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 14px 34px rgba(219,84,143,.16);
+  }
+  .panel[hidden] { display: none; }
+  .panel h3 { margin: 0 0 4px; font-size: 1.15rem; }
+  .panel .note { margin: 0 0 16px; color: #8a4166; font-size: .9rem; line-height: 1.55; }
+  .panel .note strong { color: #6d2146; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-weight: 700; font-size: .88rem; margin-bottom: 6px; color: #6d2146; }
+  .field label .opt { font-weight: 500; color: #b97d9b; }
+  .field input, .field textarea {
+    width: 100%; border: 1px solid rgba(233,120,175,.45); border-radius: 13px;
+    background: rgba(255,255,255,.85); padding: 12px 13px; min-height: 48px;
+    font-size: 1rem; color: #4a1630; outline: 0;
+  }
+  .field textarea { min-height: 74px; resize: vertical; }
+  .field input:focus, .field textarea:focus { border-color: #e91e7f; box-shadow: 0 0 0 3px rgba(233,30,127,.16); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+  .form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .btn-save {
+    flex: 1; min-width: 170px; border: 0; border-radius: 14px; padding: 0 18px;
+    font-weight: 800; color: #fff; min-height: 50px;
+    background: linear-gradient(135deg, #ff5da2, #e91e7f);
+    box-shadow: 0 10px 22px rgba(233,30,127,.3);
+  }
+  .btn-ghost {
+    border: 1px solid rgba(233,120,175,.55); border-radius: 14px; padding: 0 18px;
+    font-weight: 700; color: #a12c63; background: rgba(255,255,255,.7); min-height: 50px;
+  }
+  .form-msg { margin: 12px 0 0; font-size: .92rem; font-weight: 600; display: none; }
+  .form-msg.ok { display: block; color: #1c7c46; }
+  .form-msg.err { display: block; color: #c2183f; }
+
+  /* ---------- Games ---------- */
+  .section-head { display: flex; align-items: baseline; gap: 10px; margin: 34px 0 14px; }
+  .section-head h3 { margin: 0; font-size: 1.3rem; letter-spacing: -.01em; }
+  .count {
+    font-size: .8rem; font-weight: 800; color: #c2186b;
+    background: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.95);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    display: flex; flex-direction: column; padding: 18px;
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 12px 28px rgba(219,84,143,.14);
+  }
+  .card-top { display: flex; gap: 13px; align-items: center; }
+  .game-icon {
+    width: 64px; height: 64px; border-radius: 17px; object-fit: cover; flex: none;
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 8px 18px rgba(219,84,143,.22);
+    background: linear-gradient(140deg, #ffb7d5, #ff7eb0);
+  }
+  .icon-fallback {
+    width: 64px; height: 64px; border-radius: 17px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.7rem; font-weight: 900; color: #fff;
+    background: linear-gradient(140deg, #ff8fbf, #e91e7f);
+    box-shadow: 0 8px 18px rgba(219,84,143,.28);
+  }
+  .card h4 { margin: 0; font-size: 1.08rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .meta { margin: 5px 0 0; font-size: .82rem; font-weight: 700; color: #b14d7e; }
+  .desc { margin: 12px 0 0; color: #7c3a5c; font-size: .93rem; line-height: 1.55; flex: 1; overflow-wrap: anywhere; }
+  .badge-local {
+    display: inline-block; margin-top: 10px; font-size: .72rem; font-weight: 800;
+    color: #8a5a00; background: rgba(255, 226, 160, .8);
+    border: 1px solid rgba(255,255,255,.9); padding: 3px 9px; border-radius: 999px;
+  }
+  .btn-download {
+    margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 9px;
+    text-decoration: none; font-weight: 800; font-size: 1rem; color: #fff;
+    min-height: 52px; border-radius: 15px; padding: 12px 16px;
+    background: linear-gradient(135deg, #ff5da2, #e91e7f);
+    box-shadow: 0 12px 24px rgba(233,30,127,.3);
+  }
+  .btn-download svg { width: 20px; height: 20px; flex: none; }
+  .btn-remove {
+    margin-top: 9px; width: 100%; border: 1px solid rgba(233,120,175,.5);
+    background: rgba(255,255,255,.6); color: #a12c63; font-weight: 700;
+    border-radius: 13px; min-height: 42px;
+  }
+
+  .empty {
+    text-align: center; padding: 44px 22px;
+    background: rgba(255,255,255,.5);
+    border: 1.5px dashed rgba(233,120,175,.55);
+    border-radius: 24px;
+  }
+  .empty .pad {
+    width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(140deg, rgba(255,255,255,.9), rgba(255,205,226,.9));
+    box-shadow: 0 10px 24px rgba(219,84,143,.18);
+  }
+  .empty .pad svg { width: 38px; height: 38px; color: #e91e7f; }
+  .empty h4 { margin: 0; font-size: 1.2rem; }
+  .empty p { margin: 8px auto 0; max-width: 430px; color: #8a4166; line-height: 1.55; font-size: .95rem; }
+
+  /* ---------- Footer ---------- */
+  footer { text-align: center; padding: 42px 0 36px; }
+  .insta-big {
+    display: inline-flex; align-items: center; gap: 11px; text-decoration: none;
+    color: #fff; font-weight: 800; font-size: 1rem;
+    padding: 15px 24px; border-radius: 999px; min-height: 54px;
+    background: linear-gradient(45deg, #feda75, #fa7e1e 28%, #d62976 58%, #962fbf 82%, #4f5bd5);
+    box-shadow: 0 14px 30px rgba(214,41,118,.35);
+  }
+  .insta-big svg { width: 24px; height: 24px; flex: none; }
+  footer p { margin: 16px 0 0; color: #9c4a70; font-size: .88rem; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <img class="dp" src="data:image/jpeg;base64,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" alt="Najim" width="52" height="52" />
+    <div class="brand">
+      <h1>Najim Games</h1>
+      <p>Created by Najim</p>
+    </div>
+    <a class="insta-top" href="https://www.instagram.com/naji_m8889/" target="_blank" rel="noopener" aria-label="Follow Najim on Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+      <span>@naji_m8889</span>
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>Download my games,<br /><span class="accent">play anywhere.</span></h2>
+    <p>Every game here is made by Najim. Tap Download APK, install it on your Android phone, and start playing.</p>
+    <div class="search-row">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+        <input id="search" type="search" placeholder="Search games…" aria-label="Search games" autocomplete="off" />
+      </div>
+      <button class="add-toggle" id="addToggle" type="button" aria-expanded="false">+ Add Game</button>
+    </div>
+  </section>
+
+  <section class="panel" id="addPanel" hidden aria-label="Add a game">
+    <h3>Add a Game</h3>
+    <p class="note">
+      Paste your game's <strong>APK download link</strong> (for example a GitHub Release link or a Google Drive direct link)
+      and it will appear in the list below.
+      <strong>Games added here are saved only on this device and browser.</strong>
+      To make a game permanent for everyone, add it to the <strong>GAMES</strong> list at the top of the script in
+      <strong>index.html</strong> on GitHub — or send the game details to Najim and it will be added for you.
+    </p>
+    <form id="addForm" novalidate>
+      <div class="field">
+        <label for="fName">Game name</label>
+        <input id="fName" type="text" maxlength="80" placeholder="e.g. Car Racing 3D" required />
+      </div>
+      <div class="field">
+        <label for="fDesc">Description <span class="opt">(optional)</span></label>
+        <textarea id="fDesc" maxlength="300" placeholder="What is this game about?"></textarea>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="fVersion">Version <span class="opt">(optional)</span></label>
+          <input id="fVersion" type="text" maxlength="30" placeholder="e.g. 1.0" />
+        </div>
+        <div class="field">
+          <label for="fSize">Size <span class="opt">(optional)</span></label>
+          <input id="fSize" type="text" maxlength="30" placeholder="e.g. 25 MB" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="fIcon">Game icon link <span class="opt">(optional image URL)</span></label>
+        <input id="fIcon" type="url" inputmode="url" placeholder="https://example.com/icon.png" />
+      </div>
+      <div class="field">
+        <label for="fApk">APK download link</label>
+        <input id="fApk" type="url" inputmode="url" placeholder="https://example.com/game.apk" required />
+      </div>
+      <div class="form-actions">
+        <button class="btn-save" type="submit">Save Game</button>
+        <button class="btn-ghost" type="button" id="addCancel">Cancel</button>
+      </div>
+      <p class="form-msg" id="formMsg" role="status"></p>
+    </form>
+  </section>
+
+  <div class="section-head">
+    <h3>All Games</h3>
+    <span class="count" id="gameCount">0 games</span>
+  </div>
+  <div id="gamesArea"></div>
+</main>
+
+<footer class="wrap">
+  <a class="insta-big" href="https://www.instagram.com/naji_m8889/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+    Follow on Instagram @naji_m8889
+  </a>
+  <p>Najim Games · Created by Najim</p>
+</footer>
+
+<script>
+/* ============================================================
+   PERMANENT GAMES LIST — edit this to publish games for everyone.
+   Add one block per game, like this example (remove the // marks):
+
+   // {
+   //   name: "Car Racing 3D",
+   //   description: "Race fast cars on city roads.",
+   //   version: "1.0",
+   //   size: "25 MB",
+   //   icon: "https://example.com/icon.png",
+   //   apk: "https://example.com/car-racing.apk"
+   // },
+   ============================================================ */
+var GAMES = [
+];
+
+var STORAGE_KEY = "najim-games-local-v1";
+var gamesArea = document.getElementById("gamesArea");
+var gameCount = document.getElementById("gameCount");
+var searchInput = document.getElementById("search");
+
+function loadLocalGames() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    var list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) { return []; }
+}
+function saveLocalGames(list) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); return true; }
+  catch (e) { return false; }
+}
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function safeUrl(u) {
+  u = String(u || "").trim();
+  return /^https?:\/\//i.test(u) ? u : "";
+}
+
+function cardHtml(game, localIndex) {
+  var icon = safeUrl(game.icon);
+  var apk = safeUrl(game.apk);
+  var letter = esc((String(game.name || "G").trim().charAt(0) || "G").toUpperCase());
+  var iconHtml = icon
+    ? '<img class="game-icon" src="' + esc(icon) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;icon-fallback&quot; aria-hidden=&quot;true&quot;>' + letter + '</div>\'" />'
+    : '<div class="icon-fallback" aria-hidden="true">' + letter + '</div>';
+  var meta = [];
+  if (game.version) meta.push("Version " + esc(game.version));
+  if (game.size) meta.push(esc(game.size));
+  meta.push("Android APK");
+  var html = '<article class="card">'
+    + '<div class="card-top">' + iconHtml
+    + '<div><h4>' + esc(game.name) + '</h4><p class="meta">' + meta.join(" · ") + '</p></div></div>';
+  if (game.description) html += '<p class="desc">' + esc(game.description) + '</p>';
+  else html += '<p class="desc"></p>';
+  if (localIndex >= 0) html += '<div><span class="badge-local">Saved on this device</span></div>';
+  if (apk) {
+    html += '<a class="btn-download" href="' + esc(apk) + '" target="_blank" rel="noopener">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20.5h16"/></svg>'
+      + 'Download APK</a>';
+  }
+  if (localIndex >= 0) {
+    html += '<button class="btn-remove" type="button" data-remove="' + localIndex + '">Remove from this device</button>';
+  }
+  return html + '</article>';
+}
+
+function render() {
+  var local = loadLocalGames();
+  var all = GAMES.map(function (g) { return { game: g, localIndex: -1 }; })
+    .concat(local.map(function (g, i) { return { game: g, localIndex: i }; }));
+  var q = searchInput.value.trim().toLowerCase();
+  var shown = all.filter(function (item) {
+    if (!q) return true;
+    return (item.game.name + " " + (item.game.description || "")).toLowerCase().indexOf(q) !== -1;
+  });
+  gameCount.textContent = all.length === 1 ? "1 game" : all.length + " games";
+
+  if (shown.length === 0) {
+    var title = q ? "No games found" : "No games yet";
+    var text = q
+      ? "No game matches “" + esc(searchInput.value.trim()) + "”. Try a different name."
+      : "The first game is coming soon. Follow Najim on Instagram to know the moment it drops — or tap Add Game above to add one by its APK link.";
+    gamesArea.innerHTML = '<div class="empty"><div class="pad">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.9a2.6 2.6 0 0 1-4.6 1.2L14.8 16H9.2l-1.8 1.7a2.6 2.6 0 0 1-4.6-1.2l-.7-2.9A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7.5 11.5v3M6 13h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg>'
+      + '</div><h4>' + title + '</h4><p>' + text + '</p></div>';
+    return;
+  }
+  gamesArea.innerHTML = '<div class="grid">'
+    + shown.map(function (item) { return cardHtml(item.game, item.localIndex); }).join("")
+    + '</div>';
+}
+
+gamesArea.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("[data-remove]") : null;
+  if (!btn) return;
+  var idx = parseInt(btn.getAttribute("data-remove"), 10);
+  var local = loadLocalGames();
+  if (idx >= 0 && idx < local.length) {
+    local.splice(idx, 1);
+    saveLocalGames(local);
+    render();
+  }
+});
+searchInput.addEventListener("input", render);
+
+/* ---------- Add game form ---------- */
+var addPanel = document.getElementById("addPanel");
+var addToggle = document.getElementById("addToggle");
+var formMsg = document.getElementById("formMsg");
+
+function setPanel(open) {
+  addPanel.hidden = !open;
+  addToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  addToggle.textContent = open ? "Close" : "+ Add Game";
+  if (open) document.getElementById("fName").focus();
+}
+addToggle.addEventListener("click", function () { setPanel(addPanel.hidden); });
+document.getElementById("addCancel").addEventListener("click", function () { setPanel(false); });
+
+document.getElementById("addForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var name = document.getElementById("fName").value.trim();
+  var apk = document.getElementById("fApk").value.trim();
+  var icon = document.getElementById("fIcon").value.trim();
+  function fail(msg) { formMsg.className = "form-msg err"; formMsg.textContent = msg; }
+  if (!name) return fail("Please enter the game name.");
+  if (!safeUrl(apk)) return fail("Please paste a valid APK download link starting with https://");
+  if (icon && !safeUrl(icon)) return fail("The icon link must start with https:// — or leave it empty.");
+
+  var local = loadLocalGames();
+  local.push({
+    name: name,
+    description: document.getElementById("fDesc").value.trim(),
+    version: document.getElementById("fVersion").value.trim(),
+    size: document.getElementById("fSize").value.trim(),
+    icon: icon,
+    apk: apk
+  });
+  if (!saveLocalGames(local)) return fail("Could not save on this device. Please check browser storage settings.");
+  e.target.reset();
+  formMsg.className = "form-msg ok";
+  formMsg.textContent = "“" + name + "” added below. It is saved on this device.";
+  searchInput.value = "";
+  render();
+  gamesArea.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+render();
+</script>
+</body>
+</html>
