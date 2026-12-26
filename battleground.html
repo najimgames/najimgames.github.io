@@ -393,6 +393,10 @@ function buildSoldier(shirtColor,heroLook){
  ball(.032,eyeM,-.11,1.98,.27,g);ball(.032,eyeM,.11,1.98,.27,g);
  box(.13,.03,.03,eyeM,-.11,2.06,.27);box(.13,.03,.03,eyeM,.11,2.06,.27);
  box(.15,.035,.03,new THREE.MeshLambertMaterial({color:0x8a4b3a}),0,1.8,.28);
+ ball(.09,skin,-.15,1.87,.2,g,1,.8,.6);ball(.09,skin,.15,1.87,.2,g,1,.8,.6);
+ ball(.08,skin,0,1.74,.18,g,1,.7,.8);             /* thuddi */
+ box(.1,.025,.02,new THREE.MeshLambertMaterial({color:0xa85f4d}),0,1.83,.29);
+ box(.09,.02,.02,eyeM,-.11,2.02,.28);box(.09,.02,.02,eyeM,.11,2.02,.28);
  ball(.07,skin,-.29,1.94,0,g,.5,1,.7);ball(.07,skin,.29,1.94,0,g,.5,1,.7);
  /* helmet: dome, kinara, strap, upar goggles */
  var helmet=new THREE.Mesh(new THREE.SphereGeometry(.36,18,12,0,Math.PI*2,0,Math.PI*.58),
@@ -419,7 +423,11 @@ function buildSoldier(shirtColor,heroLook){
    heroLook?skin:camo);
   lower.position.y=-.2;lower.castShadow=true;fore.add(lower);
   ball(.11,dark,0,-.44,0,fore,1,1.2,1);         /* kaala dastana */
-  for(var f=0;f<4;f++)box(.035,.13,.035,dark,-.06+f*.04,-.56,.02,fore);
+  for(var f=0;f<4;f++){
+   box(.035,.09,.035,dark,-.06+f*.04,-.55,.02,fore);
+   var tip=box(.032,.08,.032,dark,-.06+f*.04,-.62,.05,fore);tip.rotation.x=.5;
+  }
+  var thumb=box(.04,.11,.04,dark,side*.09,-.5,.05,fore);thumb.rotation.z=side*.6;
   return {up:up,fore:fore};
  }
  var aL=arm(-1),aR=arm(1);
@@ -436,6 +444,8 @@ function buildSoldier(shirtColor,heroLook){
   box(.26,.2,.44,bootM,0,-.4,.07,shin);         /* bhoora boot */
   box(.26,.12,.18,bootM,0,-.34,.3,shin);
   box(.27,.06,.46,dark,0,-.5,.08,shin);
+  box(.27,.14,.12,bootM,0,-.42,-.16,shin);      /* edi */
+  for(var lc=0;lc<3;lc++)box(.16,.025,.03,dark,0,-.3-lc*.05,.24+lc*.03,shin);
   return {hip:hip,shin:shin};
  }
  var lL=leg(-1),lR=leg(1);
