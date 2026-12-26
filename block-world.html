@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Najim Block World — Created by Najim</title>
 <meta name="description" content="A smooth block-building survival game created by Najim. Build, explore, survive the night.">
@@ -104,6 +105,7 @@ canvas{display:block}
     <h1>NAJIM<br><span>BLOCK WORLD</span></h1>
     <p>Block todo, ghar banao, jaanwaro se dosti karo aur raat ko dushmano se bacho. Smooth movement, sundar graphics — phone aur computer dono par.</p>
     <button class="bigbtn" id="playBtn">▶ &nbsp;PLAY</button>
+    <button class="bigbtn ghost" id="installBtn">📲 App Download / Install Karo</button>
     <button class="bigbtn ghost" id="lobbyBtn">👥 Lobby — Dosto ke saath khelo</button>
     <button class="bigbtn ghost hidden" id="newBtn">🌍 Nayi Duniya Banao</button>
     <button class="bigbtn ghost" id="setBtn2">⚙️ Settings</button>
@@ -834,6 +836,9 @@ setInterval(()=>{if(peer&&!peer._micHook){peer._micHook=1;
  peer.on('call',async c=>{try{if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:true});
   micOn=true;$('micBtn').textContent='🎙️';c.answer(micStream);hookCall(c)}catch(e){}})}},800);
 
+let deferredPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+$('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}
+ else toast('Chrome menu ⋮ se "Add to Home screen" dabao, app ban jayega')};
 /* ---------- main loop ---------- */
 genWorld();rebuild();
 P.pos.set(20,groundY(20,42)+.1,42);
