@@ -316,6 +316,14 @@
    // },
    ============================================================ */
 var GAMES = [
+  {
+    name: "Najim Block World",
+    description: "Smooth block-building survival game — block todo, ghar banao, jaanwaro se dosti karo aur raat ko dushmano se bacho. Phone aur computer dono par seedha browser mein khelo, download ki zaroorat nahi.",
+    version: "1.0",
+    size: "Browser Game",
+    emoji: "🧱",
+    play: "https://najimgames.github.io/block-world.html"
+  }
 ];
 
 var STORAGE_KEY = "najim-games-local-v1";
@@ -347,20 +355,26 @@ function safeUrl(u) {
 function cardHtml(game, localIndex) {
   var icon = safeUrl(game.icon);
   var apk = safeUrl(game.apk);
-  var letter = esc((String(game.name || "G").trim().charAt(0) || "G").toUpperCase());
+  var play = safeUrl(game.play);
+  var letter = esc(game.emoji || (String(game.name || "G").trim().charAt(0) || "G").toUpperCase());
   var iconHtml = icon
     ? '<img class="game-icon" src="' + esc(icon) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;icon-fallback&quot; aria-hidden=&quot;true&quot;>' + letter + '</div>\'" />'
     : '<div class="icon-fallback" aria-hidden="true">' + letter + '</div>';
   var meta = [];
   if (game.version) meta.push("Version " + esc(game.version));
   if (game.size) meta.push(esc(game.size));
-  meta.push("Android APK");
+  if (!play) meta.push("Android APK");
   var html = '<article class="card">'
     + '<div class="card-top">' + iconHtml
     + '<div><h4>' + esc(game.name) + '</h4><p class="meta">' + meta.join(" · ") + '</p></div></div>';
   if (game.description) html += '<p class="desc">' + esc(game.description) + '</p>';
   else html += '<p class="desc"></p>';
   if (localIndex >= 0) html += '<div><span class="badge-local">Saved on this device</span></div>';
+  if (play) {
+    html += '<a class="btn-download" href="' + esc(play) + '" target="_blank" rel="noopener">'
+      + '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'
+      + 'Play Game</a>';
+  }
   if (apk) {
     html += '<a class="btn-download" href="' + esc(apk) + '" target="_blank" rel="noopener">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20.5h16"/></svg>'
