@@ -48,7 +48,7 @@ canvas{display:block}
 .craft button{padding:13px 8px;border-radius:14px;border:1px solid #fff5;background:#fff2;color:#fff;font-weight:800;cursor:pointer;font-size:14px}
 .craft button:active{background:#ffd94d;color:#221}
 .hidden{display:none!important}
-#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:15;background:#000b;border:1px solid #fff5;padding:9px 16px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;background:#000b;border:1px solid #fff5;padding:9px 16px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #dmg{position:fixed;inset:0;background:radial-gradient(transparent 45%,#f004 100%);opacity:0;pointer-events:none;z-index:9;transition:opacity .15s}
 .credit{font-size:13px;opacity:.85}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff1;border-radius:12px;padding:11px 13px;margin:8px 0;text-align:left;font-weight:700;font-size:14.5px}
@@ -89,7 +89,7 @@ canvas{display:block}
   <div class="row"><button class="abtn" id="breakBtn">⛏️ Break</button><button class="abtn" id="placeBtn">🧱 Place</button></div>
 </div>
 
-<div class="overlay hidden" id="lobbyScr"><div class="card">
+<div class="overlay hidden" id="lobbyScr" style="z-index:40"><div class="card">
 <h1 style="font-size:30px">👥 LOBBY</h1>
 <p>Team code banao aur dost ko bhejo. Dost code daalega toh wo tumhari duniya mein aa jayega.</p>
 <button class="bigbtn" id="createTeam">➕ Team Banao (Code milega)</button>
@@ -153,19 +153,21 @@ canvas{display:block}
 <div class="overlay hidden" id="setScr">
   <div class="card">
     <h1 style="font-size:34px">⚙️ <span>Settings</span></h1>
-    <p>Apne hisaab se sab adjust karo. Setting save ho jayegi.</p>
+    <p>Adjust everything your way. Settings will be saved.</p>
+    <div class="setrow"><span>🌐 Language</span>
+      <select id="setLang"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="bn">বাংলা (Bengali)</option></select></div>
     <div class="setrow"><span>🎥 Camera</span>
-      <select id="setCam"><option value="1">Character dikhe (peeche se)</option>
-      <option value="0">First-person (aankh se)</option>
-      <option value="2">Character saamne se</option></select></div>
+      <select id="setCam"><option value="1">Third person (behind)</option>
+      <option value="0">First person</option>
+      <option value="2">Front view</option></select></div>
     <div class="setrow"><span>✨ Graphics</span>
-      <select id="setQuality"><option value="low">Low (tez chalega)</option>
-      <option value="med">Medium</option><option value="high">High (sabse sundar)</option></select></div>
-    <div class="setrow"><span>👀 Dekhne ki speed</span>
+      <select id="setQuality"><option value="low">Low (fast)</option>
+      <option value="med">Medium</option><option value="high">High (best graphics)</option></select></div>
+    <div class="setrow"><span>👀 Look speed</span>
       <input type="range" id="setSens" min="40" max="220" step="5"><span class="setval" id="sensVal"></span></div>
-    <div class="setrow"><span>🔭 Nazar (FOV)</span>
+    <div class="setrow"><span>🔭 Field of view</span>
       <input type="range" id="setFov" min="55" max="100" step="1"><span class="setval" id="fovVal"></span></div>
-    <div class="setrow"><span>☀️ Roshni</span>
+    <div class="setrow"><span>☀️ Brightness</span>
       <input type="range" id="setBright" min="50" max="160" step="5"><span class="setval" id="brightVal"></span></div>
     <div class="setrow"><span>🕹️ Joystick size</span>
       <input type="range" id="setJoy" min="80" max="170" step="5"><span class="setval" id="joyVal"></span></div>
@@ -561,7 +563,7 @@ addEventListener('pointerup',()=>jumpHeld=false);
 function toggleFly(){P.fly=!P.fly;P.vel.y=0;toast(P.fly?'🕊️ Udhna ON — Jump dabakar upar jao':'🚶 Udhna OFF')}
 $('flyBtn').onclick=toggleFly;
 function cycleCam(){P.cam=(P.cam+1)%3;
- toast(['👀 First-person','🧍 Character peeche se','😀 Character saamne se'][P.cam])}
+ toast(['👀 First-person','🧍 Character peeche se','😀 Front view'][P.cam])}
 $('camBtn').onclick=cycleCam;
 // joystick
 {const joy=$('joy'),stick=$('stick');let id=null;
@@ -846,6 +848,26 @@ $('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();awa
  j.addEventListener('pointerdown',show);j.addEventListener('pointermove',show);
  document.addEventListener('touchstart',e=>{if(e.touches[0].clientX<innerWidth/2)show()},{passive:true});
  show()})();
+
+
+/* language */
+const LANG={en:{play:'▶ &nbsp;PLAY',lobby:'👥 Lobby — Play with friends',install:'📲 Download / Install App',settings:'⚙️ Settings'},
+hi:{play:'▶ &nbsp;खेलो',lobby:'👥 लॉबी — दोस्तों के साथ खेलो',install:'📲 ऐप डाउनलोड / इंस्टॉल करो',settings:'⚙️ सेटिंग्स'},
+bn:{play:'▶ &nbsp;খেলুন',lobby:'👥 লবি — বন্ধুদের সাথে খেলুন',install:'📲 অ্যাপ ডাউনলোড / ইনস্টল করুন',settings:'⚙️ সেটিংস'}};
+function applyLang(l){localStorage.setItem('nbw-lang',l);const t=LANG[l]||LANG.en;
+ $('playBtn').innerHTML=t.play;$('lobbyBtn').textContent=t.lobby;$('installBtn').textContent=t.install;
+ $('setBtn2').textContent=t.settings;const sl=$('setLang');if(sl)sl.value=l}
+document.addEventListener('change',e=>{if(e.target.id==='setLang')applyLang(e.target.value)});
+applyLang(localStorage.getItem('nbw-lang')||'en');
+
+
+/* animal sounds */
+function animalSound(kind){if(!SET.sound||!playing)return;
+ if(kind==='sheep'){beep(520,.18,'sawtooth',.03);setTimeout(()=>beep(460,.22,'sawtooth',.03),140)} // bhed/goat meee
+ else if(kind==='chicken'){beep(900,.07,'square',.025);setTimeout(()=>beep(1100,.07,'square',.025),110);setTimeout(()=>beep(800,.09,'square',.025),220)} // kukdu ku
+ else if(kind==='cow'){beep(180,.4,'sawtooth',.035);setTimeout(()=>beep(150,.35,'sawtooth',.03),200)}} // moo
+setInterval(()=>{if(!playing)return;const kinds=['sheep','chicken','cow'];
+ animalSound(kinds[Math.random()*3|0])},7000);
 
 /* ---------- main loop ---------- */
 genWorld();rebuild();
