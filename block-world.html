@@ -289,7 +289,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(300,300),
 water.rotation.x=-Math.PI/2;water.position.set(28,3.42,28);scene.add(water);
 
 /* ---------- world ---------- */
-const SIZE=80,world=new Map(),key=(x,y,z)=>x+','+y+','+z;
+const SIZE=110,world=new Map(),key=(x,y,z)=>x+','+y+','+z;
 const getB=(x,y,z)=>world.get(key(x,y,z));
 function heightAt(x,z){return Math.round(5+Math.sin(x*.16)*2.6+Math.cos(z*.13)*1.9+Math.sin((x+z)*.07)*1.4)}
 function genWorld(){
