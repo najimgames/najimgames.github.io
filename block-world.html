@@ -242,7 +242,7 @@ const TYPES={
  plank:{name:'Plank',icon:'🟨',mats:mat(T.plank)},
  leaves:{name:'Leaves',icon:'🍃',mats:mat(T.leaves)},
  sand:{name:'Sand',icon:'🏖️',mats:mat(T.sand)},
- glass:{name:'Glass',icon:'🪟',mats:new THREE.MeshLambertMaterial({map:T.glass,transparent:true,opacity:.75,opacity:.55})},
+ glass:{name:'Glass',icon:'🪟',mats:new THREE.MeshLambertMaterial({map:T.glass,transparent:true,opacity:.75,opacity:.85})},
  brick:{name:'Brick',icon:'🧱',mats:mat(T.brick)},
  coal:{name:'Coal',icon:'⬛',mats:mat(T.coal)},
 };
@@ -266,7 +266,7 @@ sun.shadow.camera.far=220;scene.add(sun);scene.add(sun.target);
 const torch=new THREE.PointLight(0xffa63d,0,14,1.6);scene.add(torch);
 const skyGeo=new THREE.SphereGeometry(240,24,14);
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
- uniforms:{top:{value:new THREE.Color(0x3d9be9)},bot:{value:new THREE.Color(0xcfeefb)}},
+ uniforms:{top:{value:new THREE.Color(0x2f8fe8)},bot:{value:new THREE.Color(0xcfeefb)}},
  vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 vP;void main(){float h=clamp(normalize(vP).y*1.6+.25,0.,1.);gl_FragColor=vec4(mix(bot,top,h),1.);}'});
 scene.add(new THREE.Mesh(skyGeo,skyMat));
@@ -291,7 +291,7 @@ water.rotation.x=-Math.PI/2;water.position.set(28,3.42,28);scene.add(water);
 /* ---------- world ---------- */
 const SIZE=80,world=new Map(),key=(x,y,z)=>x+','+y+','+z;
 const getB=(x,y,z)=>world.get(key(x,y,z));
-function heightAt(x,z){return Math.round(5+Math.sin(x*.16)*1.7+Math.cos(z*.13)*1.9+Math.sin((x+z)*.07)*1.4)}
+function heightAt(x,z){return Math.round(5+Math.sin(x*.16)*2.6+Math.cos(z*.13)*1.9+Math.sin((x+z)*.07)*1.4)}
 function genWorld(){
  world.clear();seed=20261226;
  for(let x=0;x<SIZE;x++)for(let z=0;z<SIZE;z++){
@@ -753,7 +753,7 @@ function hurt(n,msg){
 }
 
 /* ---------- din-raat ---------- */
-const cDayTop=new THREE.Color(0x3d9be9),cDayBot=new THREE.Color(0xcfeefb),
+const cDayTop=new THREE.Color(0x2f8fe8),cDayBot=new THREE.Color(0xcfeefb),
  cNightTop=new THREE.Color(0x060d24),cNightBot=new THREE.Color(0x16263f),
  cDusk=new THREE.Color(0xff9a4d);
 function updateSky(dt){
