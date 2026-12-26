@@ -69,6 +69,7 @@ canvas{display:block}
 <div id="topbar">
   <div class="pill" id="clock">☀️ Day 1</div>
   <div id="topbtns">
+    <button class="tbtn" id="micBtn" title="Mic">🎤</button>
     <button class="tbtn" id="fsBtn" title="Full Screen">⛶</button>
     <button class="tbtn" id="camBtn" title="Camera">📷</button>
     <button class="tbtn" id="setBtn" title="Settings">⚙️</button>
@@ -807,13 +808,31 @@ $('lobbyClose').onclick=()=>$('lobbyScr').classList.add('hidden');
 $('createTeam').onclick=()=>{const code=Math.random().toString(36).slice(2,8).toUpperCase();
  $('teamCode').textContent=code;$('lobbyMsg').textContent='Code dost ko bhejo, intezaar karo…';
  if(peer)peer.destroy();peer=new Peer('najim-block-'+code);
- peer.on('connection',setupConn);
+ peer.on('connection',c=>{if(Object.keys(calls).length>=3&&conn){c.close();return}setupConn(c)});
  peer.on('error',e=>$('lobbyMsg').textContent='❌ '+e.type+' — dobara try karo')};
 $('joinTeam').onclick=()=>{const code=$('joinCode').value.trim().toUpperCase();if(!code)return;
  $('lobbyMsg').textContent='Jud raha hai…';if(peer)peer.destroy();peer=new Peer();
  peer.on('open',()=>setupConn(peer.connect('najim-block-'+code)));
  peer.on('error',e=>$('lobbyMsg').textContent='❌ Code galat hai ya dost online nahi')};
 setInterval(()=>{if(conn&&conn.open&&playing)conn.send({p:[P.pos.x,P.pos.y,P.pos.z],y:P.yaw})},120);
+
+
+/* mic voice chat, 4 log team */
+let micStream=null,micOn=false;const calls={};
+async function toggleMic(){try{
+ if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+ micOn=!micOn;micStream.getAudioTracks().forEach(t=>t.enabled=micOn);
+ $('micBtn').textContent=micOn?'🎙️':'🎤';toast(micOn?'🎤 Mic ON — dost sun sakte hain':'Mic band');
+ if(micOn&&peer){const ids=new Set();if(conn)ids.add(conn.peer);
+  Object.values(calls).forEach(c=>ids.add(c.peer));
+  ids.forEach(id=>{if(id&&!calls[id]){const c=peer.call(id,micStream);if(c)hookCall(c)}})}
+}catch(e){toast('❌ Mic ki permission do')}}
+function hookCall(c){calls[c.peer]=c;c.on('stream',st=>{const a=new Audio();a.srcObject=st;a.play().catch(()=>{})});
+ c.on('close',()=>delete calls[c.peer])}
+$('micBtn').onclick=toggleMic;
+setInterval(()=>{if(peer&&!peer._micHook){peer._micHook=1;
+ peer.on('call',async c=>{try{if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  micOn=true;$('micBtn').textContent='🎙️';c.answer(micStream);hookCall(c)}catch(e){}})}},800);
 
 /* ---------- main loop ---------- */
 genWorld();rebuild();
