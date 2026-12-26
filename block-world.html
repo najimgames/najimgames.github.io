@@ -87,12 +87,23 @@ canvas{display:block}
   <div class="row"><button class="abtn" id="breakBtn">⛏️ Break</button><button class="abtn" id="placeBtn">🧱 Place</button></div>
 </div>
 
+<div class="overlay hidden" id="lobbyScr"><div class="card">
+<h1 style="font-size:30px">👥 LOBBY</h1>
+<p>Team code banao aur dost ko bhejo. Dost code daalega toh wo tumhari duniya mein aa jayega.</p>
+<button class="bigbtn" id="createTeam">➕ Team Banao (Code milega)</button>
+<div id="teamCode" style="font-size:30px;font-weight:900;letter-spacing:3px;margin:10px"></div>
+<input id="joinCode" placeholder="Dost ka team code likho" style="width:100%;padding:14px;border-radius:12px;border:0;font-size:18px;text-align:center;text-transform:uppercase">
+<button class="bigbtn" id="joinTeam">🚪 Team Join Karo</button>
+<div id="lobbyMsg" style="margin:8px;font-weight:700"></div>
+<button class="bigbtn ghost" id="lobbyClose">Band Karo</button>
+</div></div>
 <div class="overlay" id="startScr">
   <div class="card">
     <div class="face">🧑‍🎮</div>
     <h1>NAJIM<br><span>BLOCK WORLD</span></h1>
     <p>Block todo, ghar banao, jaanwaro se dosti karo aur raat ko dushmano se bacho. Smooth movement, sundar graphics — phone aur computer dono par.</p>
     <button class="bigbtn" id="playBtn">▶ &nbsp;PLAY</button>
+    <button class="bigbtn ghost" id="lobbyBtn">👥 Lobby — Dosto ke saath khelo</button>
     <button class="bigbtn ghost hidden" id="newBtn">🌍 Nayi Duniya Banao</button>
     <button class="bigbtn ghost" id="setBtn2">⚙️ Settings</button>
     <div class="controls">
@@ -167,6 +178,7 @@ canvas{display:block}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 window.addEventListener('error',function(e){
  var d=document.getElementById('errbox');if(!d)return;
@@ -778,6 +790,30 @@ $('setJoy').oninput=e=>{SET.joy=+e.target.value;$('joyVal').textContent=SET.joy;
 $('setDay').onchange=e=>{SET.day=+e.target.value;if(SET.day===0)timeOfDay=.34;saveSettings()};
 $('setSound').onchange=e=>{SET.sound=e.target.checked;saveSettings()};
 $('setInvert').onchange=e=>{SET.invert=e.target.checked;saveSettings()};
+
+
+/* lobby / team code (PeerJS) */
+let peer=null,conn=null,friend=null;
+function makeFriend(){if(friend)return;const g=new THREE.Group();
+ const m=new THREE.Mesh(new THREE.BoxGeometry(.62,1.1,.36),new THREE.MeshLambertMaterial({color:0x2266dd}));m.position.y=.95;g.add(m);
+ const h=new THREE.Mesh(new THREE.BoxGeometry(.52,.52,.52),new THREE.MeshLambertMaterial({color:0xf2c79b}));h.position.y=1.78;g.add(h);
+ g.visible=false;scene.add(g);friend=g}
+function setupConn(c){conn=c;makeFriend();
+ c.on('open',()=>{$('lobbyMsg').textContent='✅ Dost jud gaya! Ab PLAY dabao.';toast('👥 Dost lobby mein aa gaya!')});
+ c.on('data',d=>{if(d&&d.p&&friend){friend.visible=true;friend.position.set(d.p[0],d.p[1],d.p[2]);friend.rotation.y=d.y||0}});
+ c.on('close',()=>{if(friend)friend.visible=false;toast('Dost chala gaya')})}
+$('lobbyBtn').onclick=()=>$('lobbyScr').classList.remove('hidden');
+$('lobbyClose').onclick=()=>$('lobbyScr').classList.add('hidden');
+$('createTeam').onclick=()=>{const code=Math.random().toString(36).slice(2,8).toUpperCase();
+ $('teamCode').textContent=code;$('lobbyMsg').textContent='Code dost ko bhejo, intezaar karo…';
+ if(peer)peer.destroy();peer=new Peer('najim-block-'+code);
+ peer.on('connection',setupConn);
+ peer.on('error',e=>$('lobbyMsg').textContent='❌ '+e.type+' — dobara try karo')};
+$('joinTeam').onclick=()=>{const code=$('joinCode').value.trim().toUpperCase();if(!code)return;
+ $('lobbyMsg').textContent='Jud raha hai…';if(peer)peer.destroy();peer=new Peer();
+ peer.on('open',()=>setupConn(peer.connect('najim-block-'+code)));
+ peer.on('error',e=>$('lobbyMsg').textContent='❌ Code galat hai ya dost online nahi')};
+setInterval(()=>{if(conn&&conn.open&&playing)conn.send({p:[P.pos.x,P.pos.y,P.pos.z],y:P.yaw})},120);
 
 /* ---------- main loop ---------- */
 genWorld();rebuild();
