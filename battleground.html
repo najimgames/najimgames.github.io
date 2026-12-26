@@ -528,7 +528,7 @@ function spawnDrop(){
 }
 /* state */
 var P={pos:new THREE.Vector3(0,0,58),velY:0,yaw:Math.PI,pitch:-.06,hp:100,
- ammo:30,reserve:90,ammo2:5,reserve2:20,weapon:0,kills:0,onGround:true,scoped:false,stance:0,dropping:false};
+ ammo:30,reserve:90,ammo2:5,reserve2:20,weapon:0,kills:0,onGround:true,scoped:false,stance:0,dropping:false,grace:0};
 var bots=[],playing=false,over=false,zoneR=WORLD_R,zoneTarget=WORLD_R,zoneTimer=26,zonePhase=0;
 var zoneCx=0,zoneCz=0,zoneTx=0,zoneTz=0;
 var keys={},joyVec={x:0,y:0},walkCycle=0,fireHeld=false,fireCd=0,reloadT=0;
@@ -578,7 +578,7 @@ function spawnBots(){
 function resetGame(){
  P.pos.set(0,52,58);P.velY=0;P.yaw=Math.PI;P.pitch=-.06;P.hp=100;
  P.ammo=30;P.reserve=90;P.ammo2=5;P.reserve2=20;P.weapon=0;P.kills=0;P.scoped=false;
- P.stance=0;P.dropping=true;canopy.visible=true;
+ P.stance=0;P.dropping=true;P.grace=14;canopy.visible=true;
  zoneR=WORLD_R;zoneTarget=WORLD_R;zoneTimer=26;zonePhase=0;over=false;reloadT=0;
  zoneCx=0;zoneCz=0;zoneTx=0;zoneTz=0;dropTimer=42;
  if(drop){scene.remove(drop.g);drop=null}
@@ -874,7 +874,7 @@ function stepBots(dt){
     feed('⭕ '+b.name+' zone mein haar gaya');checkWin();return}}
   /* shooting */
   b.shootCd-=dt;
-  if(distP<44&&b.shootCd<=0){
+  if(distP<44&&b.shootCd<=0&&!P.dropping&&P.grace<=0){
    b.shootCd=.55+rnd()*.75;
    b.s.flash.material.opacity=1;
    gunSound();
@@ -959,6 +959,7 @@ function animate(){
     P.ammo2+=take2;P.reserve2-=take2}
    beep(640,.1,'square',.05);drawHud()}}
  if(playing&&!over){
+  if(P.grace>0)P.grace-=dt;
   stepPlayer(dt);stepBots(dt);stepZone(dt);
   $('compassStrip').style.transform='translateX(calc(-50% + '+(P.yaw*57.3*1.35)+'px))';
   dropTimer-=dt;if(dropTimer<=0&&!drop)spawnDrop();
