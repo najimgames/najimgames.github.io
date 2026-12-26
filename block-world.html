@@ -930,6 +930,11 @@ setInterval(()=>{if(!playing)return;const kinds=['sheep','chicken','cow','roar']
  animalSound(kinds[Math.random()*3|0])},7000);
 
 let _fpsN=0,_fpsT=performance.now();setInterval(()=>{const el=$('fpsBox');if(el)el.textContent='FPS '+Math.round(_fpsN*1000/(performance.now()-_fpsT));_fpsN=0;_fpsT=performance.now()},1000);
+
+const APP_VERSION='2026.12.26';
+if(localStorage.getItem('nbw-version')&&localStorage.getItem('nbw-version')!==APP_VERSION){
+ setTimeout(()=>toast('🆕 Naya update aa gaya hai! Page refresh karo'),1500)}
+localStorage.setItem('nbw-version',APP_VERSION);
 /* ---------- main loop ---------- */
 genWorld();landmarks();rebuild();
 P.pos.set(20,groundY(20,42)+.1,42);
