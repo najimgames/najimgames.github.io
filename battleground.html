@@ -347,76 +347,140 @@ zoneWall.position.y=13;scene.add(zoneWall);
 function buildSoldier(shirtColor,heroLook){
  var g=new THREE.Group();
  var camo=new THREE.MeshLambertMaterial({map:camoTex});
- var dark=new THREE.MeshLambertMaterial({color:0x2c2f28});
+ var dark=new THREE.MeshLambertMaterial({color:0x23262b});
  var skin=new THREE.MeshLambertMaterial({color:0xd9a06b});
  var vestM=new THREE.MeshLambertMaterial({color:shirtColor||0x3f4636});
- var torso=new THREE.Mesh(new THREE.BoxGeometry(.72,.82,.42),
-  heroLook?new THREE.MeshLambertMaterial({color:0xd63c5a}):camo);
- torso.position.y=1.12;torso.castShadow=true;g.add(torso);
- var vest=new THREE.Mesh(new THREE.BoxGeometry(.8,.66,.52),vestM);
- vest.position.y=1.16;vest.castShadow=true;g.add(vest);
+ var jacket=camo;
+ var pants=camo;
+ function box(w,h,d,m,x,y,z,parent){
+  var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  b.position.set(x,y,z);b.castShadow=true;(parent||g).add(b);return b}
+ function ball(r,m,x,y,z,parent,sx,sy,sz){
+  var b=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);
+  b.position.set(x,y,z);b.scale.set(sx||1,sy||1,sz||1);
+  b.castShadow=true;(parent||g).add(b);return b}
+ /* shareer: chaati, pet, kamar */
+ ball(.42,jacket,0,1.28,0,g,1.02,1.05,.62);
+ box(.62,.5,.4,jacket,0,.98,0);
+ box(.64,.16,.42,dark,0,.78,0);                 /* belt */
+ box(.2,.12,.05,new THREE.MeshLambertMaterial({color:0xc9a227}),0,.78,.22);
+ /* bulletproof vest + pouches + straps */
+ box(.78,.72,.56,vestM,0,1.22,0);
+ box(.8,.18,.58,dark,0,1.52,0);
  for(var i=-1;i<=1;i++){
-  var pouch=new THREE.Mesh(new THREE.BoxGeometry(.2,.3,.12),dark);
-  pouch.position.set(i*.24,.92,.3);g.add(pouch)}
- var pack=new THREE.Mesh(new THREE.BoxGeometry(.62,.8,.34),
-  new THREE.MeshLambertMaterial({color:heroLook?0x22242a:0x55604a}));
- pack.position.set(0,1.18,-.42);pack.castShadow=true;g.add(pack);
- var head=new THREE.Mesh(new THREE.SphereGeometry(.31,14,12),skin);
- head.position.y=1.82;head.castShadow=true;g.add(head);
- var helmet=new THREE.Mesh(new THREE.SphereGeometry(.37,14,10,0,Math.PI*2,0,Math.PI*.55),
-  heroLook?new THREE.MeshLambertMaterial({color:0xf2f2f2}):
-   new THREE.MeshLambertMaterial({map:camoTex}));
- helmet.position.y=1.88;helmet.castShadow=true;g.add(helmet);
- var brim=new THREE.Mesh(new THREE.CylinderGeometry(.4,.42,.07,14),dark);
- brim.position.y=1.9;g.add(brim);
- var shades=new THREE.Mesh(new THREE.BoxGeometry(.46,.13,.08),
-  new THREE.MeshPhongMaterial({color:0x11151c,shininess:220}));
- shades.position.set(0,1.84,.28);g.add(shades);
- function limb(x,y,w,len,m){
-  var p=new THREE.Group();p.position.set(x,y,0);
-  var b=new THREE.Mesh(new THREE.BoxGeometry(w,len,w),m);
-  b.position.y=-len/2;b.castShadow=true;p.add(b);g.add(p);return p}
- var armL=limb(-.48,1.44,.25,.72,camo),armR=limb(.48,1.44,.25,.72,camo);
- var gloveL=new THREE.Mesh(new THREE.BoxGeometry(.25,.22,.25),dark);
- gloveL.position.y=-.76;armL.add(gloveL);
- var gloveR=gloveL.clone();armR.add(gloveR);
- var legL=limb(-.2,.72,.3,.72,camo),legR=limb(.2,.72,.3,.72,camo);
- [legL,legR].forEach(function(leg){
-  var boot=new THREE.Mesh(new THREE.BoxGeometry(.32,.18,.48),dark);
-  boot.position.set(0,-.68,.07);leg.add(boot);
-  var knee=new THREE.Mesh(new THREE.BoxGeometry(.32,.3,.1),dark);
-  knee.position.set(0,-.4,.17);leg.add(knee)});
- /* rifle haathon mein */
+  box(.21,.32,.13,dark,i*.25,1.02,.32);
+  box(.21,.07,.14,vestM,i*.25,1.2,.32);
+ }
+ box(.14,.62,.05,dark,-.24,1.3,.3);box(.14,.62,.05,dark,.24,1.3,.3);
+ /* backpack: gola, jebein, upar roll */
+ ball(.42,camo,
+  0,1.24,-.46,g,.95,1.15,.55);
+ box(.5,.34,.16,dark,0,.98,-.62);
+ var roll=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.62,12),
+  new THREE.MeshLambertMaterial({color:0x6d7a52}));
+ roll.rotation.z=Math.PI/2;roll.position.set(0,1.72,-.46);
+ roll.castShadow=true;g.add(roll);
+ /* gardan + sir + chehra */
+ var neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.24,10),skin);
+ neck.position.y=1.68;g.add(neck);
+ var head=ball(.27,skin,0,1.96,0,g,.9,1.08,.96);
+ ball(.055,skin,0,1.9,.29,g,1,1.3,1);            /* naak */
+ var eyeM=new THREE.MeshBasicMaterial({color:0x1a120c});
+ ball(.032,eyeM,-.11,1.98,.27,g);ball(.032,eyeM,.11,1.98,.27,g);
+ box(.13,.03,.03,eyeM,-.11,2.06,.27);box(.13,.03,.03,eyeM,.11,2.06,.27);
+ box(.15,.035,.03,new THREE.MeshLambertMaterial({color:0x8a4b3a}),0,1.8,.28);
+ ball(.07,skin,-.29,1.94,0,g,.5,1,.7);ball(.07,skin,.29,1.94,0,g,.5,1,.7);
+ /* helmet: dome, kinara, strap, upar goggles */
+ var helmet=new THREE.Mesh(new THREE.SphereGeometry(.36,18,12,0,Math.PI*2,0,Math.PI*.58),
+  new THREE.MeshLambertMaterial({map:camoTex}));
+ helmet.position.y=2.0;helmet.castShadow=true;g.add(helmet);
+ var brim=new THREE.Mesh(new THREE.CylinderGeometry(.4,.43,.08,18),dark);
+ brim.position.y=2.02;g.add(brim);
+ box(.06,.3,.05,dark,-.3,1.82,.08);box(.06,.3,.05,dark,.3,1.82,.08);
+ var goggles=box(.5,.14,.1,new THREE.MeshPhongMaterial({color:0x11151c,shininess:240}),
+  0,2.14,.3);goggles.rotation.x=-.25;
+ box(.16,.18,.08,dark,0,2.24,.3);                 /* helmet front mount */
+ /* kaala chashma (visor) aankhon par */
+ var visor=box(.46,.15,.07,new THREE.MeshPhongMaterial({color:0x141a22,shininess:280}),
+  0,1.99,.26);visor.rotation.x=.08;
+ box(.3,.2,.3,dark,0,1.66,.02);                  /* gale ka kaala scarf */
+ /* kandhe + baahen (upar aur kohni se mudi hui) */
+ function arm(side){
+  ball(.19,jacket,side*.47,1.5,0,g);
+  var up=new THREE.Group();up.position.set(side*.47,1.5,0);g.add(up);
+  var upper=new THREE.Mesh(new THREE.CylinderGeometry(.13,.11,.42,10),jacket);
+  upper.position.y=-.21;upper.castShadow=true;up.add(upper);
+  var fore=new THREE.Group();fore.position.y=-.42;up.add(fore);
+  var lower=new THREE.Mesh(new THREE.CylinderGeometry(.1,.09,.4,10),
+   heroLook?skin:camo);
+  lower.position.y=-.2;lower.castShadow=true;fore.add(lower);
+  ball(.11,dark,0,-.44,0,fore,1,1.2,1);         /* kaala dastana */
+  for(var f=0;f<4;f++)box(.035,.13,.035,dark,-.06+f*.04,-.56,.02,fore);
+  return {up:up,fore:fore};
+ }
+ var aL=arm(-1),aR=arm(1);
+ /* taangein: jaangh, ghutna, pindli, boot */
+ function leg(side){
+  var hip=new THREE.Group();hip.position.set(side*.2,.76,0);g.add(hip);
+  var thigh=new THREE.Mesh(new THREE.CylinderGeometry(.17,.14,.42,10),pants);
+  thigh.position.y=-.21;thigh.castShadow=true;hip.add(thigh);
+  var shin=new THREE.Group();shin.position.y=-.42;hip.add(shin);
+  var calf=new THREE.Mesh(new THREE.CylinderGeometry(.13,.11,.4,10),pants);
+  calf.position.y=-.2;calf.castShadow=true;shin.add(calf);
+  ball(.17,dark,0,-.04,.13,shin,1,1.25,.55);     /* bada knee pad */
+  var bootM=new THREE.MeshLambertMaterial({color:0x4a3826});
+  box(.26,.2,.44,bootM,0,-.4,.07,shin);         /* bhoora boot */
+  box(.26,.12,.18,bootM,0,-.34,.3,shin);
+  box(.27,.06,.46,dark,0,-.5,.08,shin);
+  return {hip:hip,shin:shin};
+ }
+ var lL=leg(-1),lR=leg(1);
+ /* rifle: body, handguard, barrel, mag, grip, scope, stock */
  var rifle=new THREE.Group();
- var body=new THREE.Mesh(new THREE.BoxGeometry(.11,.2,1.05),dark);rifle.add(body);
- var barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.5,8),dark);
- barrel.rotation.x=Math.PI/2;barrel.position.set(0,.05,.72);rifle.add(barrel);
- var mag=new THREE.Mesh(new THREE.BoxGeometry(.09,.34,.16),dark);
- mag.position.set(0,-.24,.12);mag.rotation.x=.25;rifle.add(mag);
- var scope=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.3,8),dark);
- scope.rotation.x=Math.PI/2;scope.position.set(0,.19,.05);rifle.add(scope);
- var stock=new THREE.Mesh(new THREE.BoxGeometry(.1,.24,.34),
-  new THREE.MeshLambertMaterial({color:0x6d5a3a}));
- stock.position.set(0,-.03,-.62);rifle.add(stock);
+ box(.11,.19,.95,dark,0,0,0,rifle);
+ box(.13,.15,.5,new THREE.MeshLambertMaterial({color:0x4a4238}),0,-.01,.55,rifle);
+ var barrel=new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,.42,8),dark);
+ barrel.rotation.x=Math.PI/2;barrel.position.set(0,.04,.98);rifle.add(barrel);
+ box(.07,.12,.07,dark,0,.12,.82,rifle);
+ var mag=box(.09,.36,.15,dark,0,-.25,.1,rifle);mag.rotation.x=.22;
+ var grip=box(.08,.24,.1,dark,0,-.2,-.3,rifle);grip.rotation.x=.35;
+ var scope=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.32,10),dark);
+ scope.rotation.x=Math.PI/2;scope.position.set(0,.2,.02);rifle.add(scope);
+ ball(.06,new THREE.MeshPhongMaterial({color:0x3a7bd5,shininess:260}),0,.2,.19,rifle,1,1,.4);
+ box(.1,.24,.36,new THREE.MeshLambertMaterial({color:0x6d5a3a}),0,-.03,-.62,rifle);
  var flash=new THREE.Mesh(new THREE.SphereGeometry(.17,8,8),
   new THREE.MeshBasicMaterial({color:0xffc93d,transparent:true,opacity:0}));
- flash.position.set(0,.05,1.02);rifle.add(flash);
- rifle.position.set(.3,1.32,.42);g.add(rifle);
+ flash.position.set(0,.04,1.24);rifle.add(flash);
+ rifle.position.set(.28,1.42,.4);g.add(rifle);
  if(heroLook){
-  var stripe=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.78),
-   new THREE.MeshLambertMaterial({color:0xd63c2f}));
-  stripe.position.set(0,2.22,0);g.add(stripe);
   var backGun=new THREE.Group();
-  var bgBody=new THREE.Mesh(new THREE.BoxGeometry(.1,.18,1.15),dark);backGun.add(bgBody);
-  var bgBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.45,8),dark);
-  bgBarrel.rotation.x=Math.PI/2;bgBarrel.position.z=.75;backGun.add(bgBarrel);
-  backGun.position.set(-.34,1.35,-.55);backGun.rotation.set(.5,0,.65);g.add(backGun);
+  box(.1,.18,1.15,dark,0,0,0,backGun);
+  var bgB=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.45,8),dark);
+  bgB.rotation.x=Math.PI/2;bgB.position.z=.75;backGun.add(bgB);
+  backGun.position.set(-.36,1.4,-.68);backGun.rotation.set(.5,0,.65);g.add(backGun);
  }
- armR.rotation.x=-1.15;armR.rotation.z=-.25;
- armL.rotation.x=-1.3;armL.rotation.z=.55;
- return {g:g,armL:armL,armR:armR,legL:legL,legR:legR,head:head,rifle:rifle,flash:flash,torso:torso};
+ /* baal, daadhi, collar, zip, jebein — pura aadmi */
+ var hairM=new THREE.MeshLambertMaterial({color:0x1c1410});
+ ball(.28,hairM,0,2.0,-.06,g,.95,.95,.95);
+ box(.5,.22,.12,hairM,0,1.88,-.24);
+ ball(.2,hairM,0,1.78,.14,g,1,.75,.8);            /* halki daadhi */
+ box(.34,.16,.34,jacket,0,1.64,0);               /* collar */
+ box(.05,.72,.04,dark,0,1.18,.3);                /* jacket zip */
+ box(.2,.16,.05,dark,-.24,.94,.22);box(.2,.16,.05,dark,.24,.94,.22);
+ box(.16,.2,.05,pants,-.2,.62,.18);box(.16,.2,.05,pants,.2,.62,.18);
+ box(.14,.4,.3,dark,.42,.55,.02);                /* jaangh par holster */
+ box(.34,.07,.34,dark,.2,.66,0);box(.34,.07,.34,dark,.2,.48,0);
+ box(.3,.34,.14,camo,-.38,.52,.08);              /* cargo jeb */
+ box(.3,.3,.14,camo,.38,.34,-.12);
+ g.scale.x=.94;g.scale.z=.94;
+ /* banduk pakadne wala pose */
+ aR.up.rotation.set(-.95,0,-.3);aR.fore.rotation.x=-.55;
+ aL.up.rotation.set(-1.15,0,.75);aL.fore.rotation.x=-.35;
+ return {g:g,armL:aL.up,armR:aR.up,foreL:aL.fore,foreR:aR.fore,
+  legL:lL.hip,legR:lR.hip,shinL:lL.shin,shinR:lR.shin,
+  head:head,rifle:rifle,flash:flash};
 }
-var hero=buildSoldier(0x2c2f28,true);scene.add(hero.g);
+var hero=buildSoldier(0x5a5f45,true);scene.add(hero.g);
 
 /* parachute */
 var canopy=new THREE.Group();
@@ -703,6 +767,12 @@ function animateSoldier(s,cycle,speed,dt,aiming){
  var sw=speed>.4?Math.sin(cycle)*clamp(speed/6,0,1)*.8:0;
  s.legL.rotation.x=lerp(s.legL.rotation.x,sw,clamp(14*dt,0,1));
  s.legR.rotation.x=lerp(s.legR.rotation.x,-sw,clamp(14*dt,0,1));
+ if(s.shinL){
+  var bend=speed>.4?Math.max(0,Math.sin(cycle-1.2))*.9*clamp(speed/6,0,1):0;
+  var bend2=speed>.4?Math.max(0,Math.sin(cycle+Math.PI-1.2))*.9*clamp(speed/6,0,1):0;
+  s.shinL.rotation.x=lerp(s.shinL.rotation.x,bend,clamp(14*dt,0,1));
+  s.shinR.rotation.x=lerp(s.shinR.rotation.x,bend2,clamp(14*dt,0,1));
+ }
  if(!aiming){
   s.armL.rotation.x=lerp(s.armL.rotation.x,-sw,clamp(14*dt,0,1));
   s.armR.rotation.x=lerp(s.armR.rotation.x,sw,clamp(14*dt,0,1));
@@ -735,6 +805,8 @@ function stepPlayer(dt){
  hero.g.rotation.x=P.stance===2&&!P.dropping?-Math.PI/2.25:0;
  hero.g.scale.y=P.stance===1&&!P.dropping?.72:1;
  hero.rifle.rotation.x=-P.pitch;
+ hero.head.rotation.x=clamp(-P.pitch*.55,-.4,.4);
+ hero.g.position.y+=Math.sin(performance.now()*.0022)*.012;
  animateSoldier(hero,walkCycle*2,moving,dt,true);
  /* loot */
  lootCrates.forEach(function(c){
