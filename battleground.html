@@ -199,8 +199,12 @@ function speckle(g,s,cols,n,sz){for(var i=0;i<n;i++){g.fillStyle=cols[(rnd()*col
  g.fillRect(rnd()*s,rnd()*s,sz*(.5+rnd()),sz*(.5+rnd()))}}
 var grassTex=tex(function(g,s){g.fillStyle='#5d9c3e';g.fillRect(0,0,s,s);
  speckle(g,s,['#6db34c','#4c8732','#7dc45a','#8a7a45'],1000,4)},46);
-var camoTex=tex(function(g,s){g.fillStyle='#5a6248';g.fillRect(0,0,s,s);
- speckle(g,s,['#454e36','#6d7757','#39412e','#7d8464','#2f3826'],130,22)});
+var camoTex=tex(function(g,s){g.fillStyle='#59634a';g.fillRect(0,0,s,s);
+ var cols=['#454e36','#6d7757','#39412e','#7d8464','#2f3826','#8a8f72'];
+ for(var i=0;i<900;i++){g.fillStyle=cols[(rnd()*cols.length)|0];
+  g.fillRect(((rnd()*32)|0)*4,((rnd()*32)|0)*4,4,4)}
+ g.fillStyle='rgba(0,0,0,.12)';
+ for(var j=0;j<40;j++)g.fillRect(rnd()*s,0,1,s)},3);
 var wallTex=tex(function(g,s){g.fillStyle='#cbb99b';g.fillRect(0,0,s,s);
  speckle(g,s,['#bda888','#dbc9ab','#a8946f'],420,6);
  g.fillStyle='rgba(255,255,255,.16)';g.fillRect(0,0,s,7);
@@ -802,10 +806,11 @@ function stepPlayer(dt){
  walkCycle+=moving*dt*1.75;
  hero.g.position.set(P.pos.x,P.pos.y+(moving>.4?Math.abs(Math.sin(walkCycle*2))*.06:0),P.pos.z);
  hero.g.rotation.y=P.yaw+Math.PI;
- hero.g.rotation.x=P.stance===2&&!P.dropping?-Math.PI/2.25:0;
+ hero.g.rotation.x=P.stance===2&&!P.dropping?-Math.PI/2.25:
+  (moving>4.5&&!P.dropping?-.16:moving>.4&&!P.dropping?-.07:0);
  hero.g.scale.y=P.stance===1&&!P.dropping?.72:1;
  hero.rifle.rotation.x=-P.pitch;
- hero.head.rotation.x=clamp(-P.pitch*.55,-.4,.4);
+ hero.head.rotation.x=clamp(-P.pitch*.55,-.4,.4)+(moving>4.5?.14:0);
  hero.g.position.y+=Math.sin(performance.now()*.0022)*.012;
  animateSoldier(hero,walkCycle*2,moving,dt,true);
  /* loot */
