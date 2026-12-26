@@ -598,8 +598,13 @@ $('saveBtn').onclick=()=>saveGame(true);
 function loadGame(){
  try{const raw=localStorage.getItem('najim-block-world-v1');if(!raw)return false;
   const d=JSON.parse(raw);world.clear();d.world.forEach(([k,t])=>world.set(k,t));
-  Object.assign(inv,d.inv);Object.assign(P,d.P);
-  P.pos.fromArray(d.P.pos);return true}catch(e){return false}
+  Object.assign(inv,d.inv);
+  const savedPos=d.P.pos,savedYaw=d.P.yaw;
+  delete d.P.pos;delete d.P.yaw;
+  Object.assign(P,d.P);
+  if(Array.isArray(savedPos))P.pos.fromArray(savedPos);
+  if(typeof savedYaw==='number')P.yaw=savedYaw;
+  return true}catch(e){return false}
 }
 function newWorld(){
  localStorage.removeItem('najim-block-world-v1');
