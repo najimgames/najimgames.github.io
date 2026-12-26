@@ -647,7 +647,7 @@ function stepPlayer(dt){
  const sprint=keys.ShiftLeft||keys.ShiftRight;
  const speed=(P.fly?11:sprint?7.4:4.9);
  const sin=Math.sin(P.yaw),cos=Math.cos(P.yaw);
- const vx=(ix*cos-iz*sin)*speed, vz=(-ix*sin-iz*cos)*speed;
+ const vx=(ix*cos+iz*sin)*speed, vz=(-ix*sin+iz*cos)*speed;
  const acc=P.onGround||P.fly?14:4;
  P.vel.x=lerp(P.vel.x,vx,clamp(acc*dt,0,1));
  P.vel.z=lerp(P.vel.z,vz,clamp(acc*dt,0,1));
