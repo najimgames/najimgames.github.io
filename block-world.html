@@ -108,6 +108,7 @@ canvas{display:block}
     <p>Block todo, ghar banao, jaanwaro se dosti karo aur raat ko dushmano se bacho. Smooth movement, sundar graphics — phone aur computer dono par.</p>
     <button class="bigbtn" id="playBtn">▶ &nbsp;PLAY</button>
     <button class="bigbtn ghost" id="installBtn">📲 App Download / Install Karo</button>
+    <button class="bigbtn ghost" id="charBtn">👧 Female Character</button>
     <button class="bigbtn ghost" id="lobbyBtn">👥 Lobby — Dosto ke saath khelo</button>
     <button class="bigbtn ghost hidden" id="newBtn">🌍 Nayi Duniya Banao</button>
     <button class="bigbtn ghost" id="setBtn2">⚙️ Settings</button>
@@ -398,6 +399,8 @@ function buildHero(){
  head.position.y=1.62;head.castShadow=true;g.add(head);
  const torso=new THREE.Mesh(new THREE.BoxGeometry(.66,.72,.36),hoodie);
  torso.position.y=.95;torso.castShadow=true;g.add(torso);
+ const hairBack=new THREE.Mesh(new THREE.BoxGeometry(.64,1,.14),hairM);
+ hairBack.position.set(0,1.25,-.36);hairBack.visible=false;g.add(hairBack);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.68,.14,.38),new THREE.MeshLambertMaterial({color:0xffd94d}));
  stripe.position.y=1.08;g.add(stripe);
  const mkLimb=(x,y,w,len,m)=>{const p=new THREE.Group();p.position.set(x,y,0);
@@ -408,7 +411,7 @@ function buildHero(){
  const legL=mkLimb(-.17,.6,.27,.6,jeans),legR=mkLimb(.17,.6,.27,.6,jeans);
  const shL=new THREE.Mesh(new THREE.BoxGeometry(.29,.14,.4),shoe);shL.position.set(0,-.58,.05);legL.add(shL);
  const shR=shL.clone();legR.add(shR);
- return {g,head,armL,armR,legL,legR,torso};
+ return {g,head,armL,armR,legL,legR,torso,hairBack,hoodie};
 }
 const hero=buildHero();hero.g.visible=false;scene.add(hero.g);
 // first-person haath
@@ -935,6 +938,12 @@ const APP_VERSION='2026.12.26';
 if(localStorage.getItem('nbw-version')&&localStorage.getItem('nbw-version')!==APP_VERSION){
  setTimeout(()=>toast('🆕 Naya update aa gaya hai! Page refresh karo'),1500)}
 localStorage.setItem('nbw-version',APP_VERSION);
+
+let female=false;
+$('charBtn').onclick=()=>{female=!female;hero.hairBack.visible=female;
+ hero.hoodie.color.set(female?0xe754a8:0xd63c2f);
+ $('charBtn').textContent=female?'👦 Male Character':'👧 Female Character';
+ toast(female?'👧 Female character':'👦 Male character')};
 /* ---------- main loop ---------- */
 genWorld();landmarks();rebuild();
 P.pos.set(20,groundY(20,42)+.1,42);
