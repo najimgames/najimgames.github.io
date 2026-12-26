@@ -471,7 +471,7 @@ document.getElementById("addForm").addEventListener("submit", function (e) {
 render();
 </script>
 <script>
-fetch('https://api.counterapi.dev/v1/najimgames/visits/up').then(r=>r.json()).then(d=>{
+fetch('https://abacus.jasoncameron.dev/hit/najimgames/visits').then(r=>r.json()).then(d=>{
  document.getElementById('visitorCount').textContent='👀 Visitors: '+(d.count||d.value||'');
 }).catch(()=>{document.getElementById('visitorCount').textContent=''});
 </script>
