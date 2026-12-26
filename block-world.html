@@ -243,7 +243,7 @@ const HOT=['grass','dirt','stone','log','plank','leaves','sand','glass','brick']
 
 /* ---------- scene ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(1);
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -253,7 +253,7 @@ scene.fog=new THREE.Fog(0x9fd4f2,55,130);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,300);
 const hemi=new THREE.HemisphereLight(0xcfeaff,0x6a8f5a,.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2d0,2.1);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.6;
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.6;
 sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
 sun.shadow.camera.far=220;scene.add(sun);scene.add(sun.target);
 const torch=new THREE.PointLight(0xffa63d,0,14,1.6);scene.add(torch);
@@ -422,7 +422,7 @@ try{Object.assign(SET,JSON.parse(localStorage.getItem('najim-block-world-setting
 function applySettings(){
  camera.fov=SET.fov;camera.updateProjectionMatrix();
  const q=SET.quality;
- renderer.setPixelRatio(Math.min(devicePixelRatio,q==='high'?2:q==='med'?1.5:1));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,q==='high'?1.5:1));
  sun.castShadow=q!=='low';
  scene.fog.far=q==='high'?150:q==='med'?125:95;
  $('joy').style.width=$('joy').style.height=SET.joy+'px';
@@ -664,7 +664,7 @@ function stepPlayer(dt){
  const speed=(P.fly?11:sprint?7.4:4.9);
  const sin=Math.sin(P.yaw),cos=Math.cos(P.yaw);
  const vx=(ix*cos+iz*sin)*speed, vz=(-ix*sin+iz*cos)*speed;
- const acc=P.onGround||P.fly?14:4;
+ const acc=P.onGround||P.fly?22:6;
  P.vel.x=lerp(P.vel.x,vx,clamp(acc*dt,0,1));
  P.vel.z=lerp(P.vel.z,vz,clamp(acc*dt,0,1));
  if(P.fly){
@@ -858,7 +858,7 @@ function animate(){
  hurtCd-=dt;
  let moving=0;
  if(playing){
-  moving=stepPlayer(dt);
+  moving=stepPlayer(dt/2);stepPlayer(dt/2);
   hungerT+=dt;
   if(hungerT>38){hungerT=0;P.hunger=clamp(P.hunger-1,0,20);
    if(P.hunger<=0)hurt(1,'🍗 Bhookh lagi hai — khana khao!');
