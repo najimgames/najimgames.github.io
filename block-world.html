@@ -246,7 +246,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(1);
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x9fd4f2,55,130);
@@ -423,7 +423,7 @@ function applySettings(){
  camera.fov=SET.fov;camera.updateProjectionMatrix();
  const q=SET.quality;
  renderer.setPixelRatio(Math.min(devicePixelRatio,q==='high'?1.5:1));
- sun.castShadow=q!=='low';
+ sun.castShadow=q==='high';renderer.shadowMap.enabled=q==='high';
  scene.fog.far=q==='high'?150:q==='med'?125:95;
  $('joy').style.width=$('joy').style.height=SET.joy+'px';
 }
@@ -850,7 +850,7 @@ $('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();awa
 /* ---------- main loop ---------- */
 genWorld();rebuild();
 P.pos.set(20,groundY(20,42)+.1,42);
-applySettings();drawHud();
+if(SET.quality!=='low'){SET.quality='low'}applySettings();drawHud();
 const clockT=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
