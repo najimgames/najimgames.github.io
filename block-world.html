@@ -24,7 +24,7 @@ canvas{display:block}
 #topbar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;z-index:7;pointer-events:none}
 .pill{background:#0007;border:1px solid #fff4;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;backdrop-filter:blur(4px)}
 #topbtns{display:flex;gap:8px;pointer-events:auto}
-.tbtn{width:44px;height:44px;border-radius:50%;border:1px solid #fff6;background:#0007;color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(4px)}
+.tbtn{width:46px;height:46px;border-radius:12px;border:2px solid #ffffff88;background:linear-gradient(180deg,#5a5a5acc,#2b2b2bcc);color:#fff;font-size:11px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #0009,inset 0 1px 0 #fff8;text-transform:uppercase}
 .tbtn:active{background:#fff;color:#123}
 #joy{transition:opacity .4s;position:fixed;left:22px;bottom:118px;width:124px;height:124px;border-radius:50%;background:#fff2;border:2px solid #fff6;z-index:7;display:none}
 #stick{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:#fffb;transform:translate(-50%,-50%);box-shadow:0 4px 14px #0007}
@@ -70,17 +70,19 @@ canvas{display:block}
 <div id="topbar">
   <div class="pill" id="clock">☀️ Day 1</div>
   <div id="topbtns">
-    <button class="tbtn" id="micBtn" title="Mic">🎤</button>
-    <button class="tbtn" id="fsBtn" title="Full Screen">⛶</button>
-    <button class="tbtn" id="camBtn" title="Camera">📷</button>
-    <button class="tbtn" id="setBtn" title="Settings">⚙️</button>
-    <button class="tbtn" id="craftBtn" title="Craft">🛠️</button>
-    <button class="tbtn" id="menuBtn" title="Menu">☰</button>
+    <button class="tbtn" id="micBtn" title="Mic">Mic</button>
+    <button class="tbtn" id="fsBtn" title="Full Screen">Full</button>
+    <button class="tbtn" id="camBtn" title="Camera">Cam</button>
+    <button class="tbtn" id="setBtn" title="Settings">Set</button>
+    <button class="tbtn" id="craftBtn" title="Craft">Craft</button>
+    <button class="tbtn" id="menuBtn" title="Menu">Menu</button>
   </div>
 </div>
 <div id="hud">
   <div id="bars"><div id="hearts"></div><div id="food"></div></div>
   <div id="xpwrap"><div id="xpbar"></div></div>
+  <div id="fpsBox" style="position:fixed;left:10px;top:10px;color:#fff;font-weight:800;text-shadow:0 1px 3px #000;z-index:9"></div>
+  <div id="hintLine" style="text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 3px #000">WASD Move · Space Jump · F Fly · E Crafting · 1-9 Block · 🎤 Mic: team voice chat</div>
   <div id="hotbar"></div>
 </div>
 <div id="joy"><div id="stick"></div></div>
@@ -130,6 +132,8 @@ canvas{display:block}
       <button data-craft="stick">🥢 2 Planks → 4 Sticks</button>
       <button data-craft="glass">🪟 1 Sand → 1 Glass</button>
       <button data-craft="brick">🧱 2 Stone → 2 Bricks</button>
+      <button data-craft="axe">🪓 3 Planks + 2 Sticks → Axe</button>
+      <button data-craft="pick">⛏️ 3 Stone + 2 Sticks → Pickaxe</button>
       <button data-craft="eat">🍎 Khana Khao</button>
       <button data-craft="torch">🔥 1 Stick + 1 Coal → Torch Light</button>
     </div>
@@ -237,7 +241,7 @@ const TYPES={
  plank:{name:'Plank',icon:'🟨',mats:mat(T.plank)},
  leaves:{name:'Leaves',icon:'🍃',mats:mat(T.leaves)},
  sand:{name:'Sand',icon:'🏖️',mats:mat(T.sand)},
- glass:{name:'Glass',icon:'🪟',mats:new THREE.MeshLambertMaterial({map:T.glass,transparent:true,opacity:.55})},
+ glass:{name:'Glass',icon:'🪟',mats:new THREE.MeshLambertMaterial({map:T.glass,transparent:true,opacity:.75,opacity:.55})},
  brick:{name:'Brick',icon:'🧱',mats:mat(T.brick)},
  coal:{name:'Coal',icon:'⬛',mats:mat(T.coal)},
 };
@@ -270,17 +274,17 @@ const moonBall=new THREE.Mesh(new THREE.SphereGeometry(4.5,20,20),new THREE.Mesh
 {const n=700,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,e=Math.acos(rnd()*.95);
  p[i*3]=Math.cos(a)*Math.sin(e)*220;p[i*3+1]=Math.cos(e)*220;p[i*3+2]=Math.sin(a)*Math.sin(e)*220}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
- var stars=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false}));
+ var stars=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:.75,opacity:0,fog:false}));
  scene.add(stars)}
 const clouds=new THREE.Group();
-{const cm=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.82});
+{const cm=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.75,opacity:.82});
  for(let i=0;i<26;i++){const c=new THREE.Group();const k=3+(rnd()*4|0);
   for(let j=0;j<k;j++){const b=new THREE.Mesh(new THREE.BoxGeometry(4+rnd()*7,1.1,3+rnd()*4),cm);
    b.position.set(j*3.4-k*1.6,rnd()*.5,rnd()*3);c.add(b)}
   c.position.set(rnd()*150-45,34+rnd()*8,rnd()*150-45);clouds.add(c)}}
 scene.add(clouds);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(300,300),
- new THREE.MeshPhongMaterial({color:0x2f8fd0,transparent:true,opacity:.62,shininess:180,specular:0xbfeaff}));
+ new THREE.MeshPhongMaterial({color:0x2f8fd0,transparent:true,opacity:.75,opacity:.62,shininess:180,specular:0xbfeaff}));
 water.rotation.x=-Math.PI/2;water.position.set(28,3.42,28);scene.add(water);
 
 /* ---------- world ---------- */
@@ -418,7 +422,7 @@ let zombies=[];
 function groundY(x,z){for(let y=40;y>=0;y--)if(getB(Math.floor(x),y,Math.floor(z)))return y+1;return 1}
 
 /* ---------- settings ---------- */
-const SETDEF={cam:1,quality:'low',sens:100,fov:74,bright:100,joy:124,day:1,sound:true,invert:false};
+const SETDEF={cam:1,quality:'low',sens:100,fov:74,bright:100,joy:125,day:1,sound:true,invert:false};
 let SET={...SETDEF};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('najim-block-world-settings')||'{}'))}catch(e){}
 function applySettings(){
@@ -447,9 +451,9 @@ let AC;function beep(f,d=.08,type='square',v=.05){if(!SET.sound)return;try{if(!A
 /* ---------- HUD ---------- */
 function drawHud(){
  $('hearts').textContent='❤️'.repeat(Math.ceil(P.hp/2))+'🖤'.repeat(10-Math.ceil(P.hp/2));
- $('food').textContent='🍗'.repeat(Math.ceil(P.hunger/2))+'🦴'.repeat(10-Math.ceil(P.hunger/2));
+ $('food').title='Hunger';$('food').textContent='🍗'.repeat(Math.ceil(P.hunger/2))+'🦴'.repeat(10-Math.ceil(P.hunger/2));
  $('xpbar').style.width=((P.xp%20)/20*100)+'%';
- $('hotbar').innerHTML=HOT.map((t,i)=>
+ $('hotbar').innerHTML='<div class="slot"><span class="nm">Sticks</span>🥢<span class="n">'+P.sticks+'</span></div>'+HOT.map((t,i)=>
   `<div class="slot ${i===sel?'sel':''}" data-i="${i}"><span class="nm">${TYPES[t].name}</span>${TYPES[t].icon}<span class="n">${inv[t]}</span></div>`).join('');
  document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{sel=+s.dataset.i;drawHud();beep(700,.05)});
 }
@@ -527,7 +531,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if(e.code.startsWith('Digit')){const n=+e.code.slice(5);if(n>=1&&n<=9){sel=n-1;drawHud()}}
  if(e.code==='KeyF')toggleFly();
  if(e.code==='KeyV')cycleCam();
- if(e.code==='KeyE')openCraft();
+ if(e.code==='KeyE'){$('craftScr').classList.contains('hidden')?openCraft():$('craftScr').classList.add('hidden')} if(e.code==='Escape'){$('craftScr').classList.add('hidden');$('menuScr').classList.add('hidden');$('setScr').classList.add('hidden')}
 });
 addEventListener('keyup',e=>keys[e.code]=false);
 let dragging=false,lastX=0,lastY=0,moved=0;
@@ -562,7 +566,7 @@ $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jumpHeld=true
 addEventListener('pointerup',()=>jumpHeld=false);
 function toggleFly(){P.fly=!P.fly;P.vel.y=0;toast(P.fly?'🕊️ Udhna ON — Jump dabakar upar jao':'🚶 Udhna OFF')}
 $('flyBtn').onclick=toggleFly;
-function cycleCam(){P.cam=(P.cam+1)%3;
+function cycleCam(){P.cam=(P.cam+1)%3;SET.cam=P.cam;const sc=$('setCam');if(sc)sc.value=P.cam;
  toast(['👀 First-person','🧍 Character peeche se','😀 Front view'][P.cam])}
 $('camBtn').onclick=cycleCam;
 // joystick
@@ -580,7 +584,7 @@ $('camBtn').onclick=cycleCam;
 
 /* ---------- menus / crafting / save ---------- */
 function openCraft(){
- $('invLine').innerHTML=`🪵 Log: <b>${inv.log}</b> · 🟨 Plank: <b>${inv.plank}</b> · 🥢 Stick: <b>${P.sticks}</b> · ⬛ Coal: <b>${P.coal}</b> · 🍎 Khana: <b>${P.food}</b>`;
+ $('invLine').innerHTML=`🪵 Log: <b>${inv.log}</b> · 🟨 Plank: <b>${inv.plank}</b> · 🥢 Stick: <b>${P.sticks}</b> · ⬛ Coal: <b>${P.coal}</b> · 🍎 Food items: <b>${P.food}</b>`;
  $('craftScr').classList.remove('hidden');document.exitPointerLock?.();
 }
 $('craftBtn').onclick=openCraft;
@@ -591,8 +595,10 @@ document.querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>{
  if(c==='stick'){if(inv.plank>=2){inv.plank-=2;P.sticks+=4;msg='🥢 4 Sticks ban gayi!'}else ok=false}
  if(c==='glass'){if(inv.sand>=1){inv.sand--;inv.glass++;msg='🪟 Glass ban gaya!'}else ok=false}
  if(c==='brick'){if(inv.stone>=2){inv.stone-=2;inv.brick+=2;msg='🧱 2 Bricks ban gayi!'}else ok=false}
- if(c==='eat'){if(P.food>=1&&P.hunger<20){P.food--;P.hunger=clamp(P.hunger+6,0,20);
+ if(c==='eat'){if(P.hunger>=20){msg='🍗 Pet bhara hai!'}else if(P.food>=1&&P.hunger<20){P.food--;P.hunger=clamp(P.hunger+6,0,20);
    P.hp=clamp(P.hp+2,0,20);msg='😋 Pet bhar gaya!'}else ok=false}
+ if(c==='axe'){if(inv.plank>=3&&P.sticks>=2){inv.plank-=3;P.sticks-=2;msg='🪓 Axe ban gayi!'}else ok=false}
+ if(c==='pick'){if(inv.stone>=3&&P.sticks>=2){inv.stone-=3;P.sticks-=2;msg='⛏️ Pickaxe ban gayi!'}else ok=false}
  if(c==='torch'){if(P.sticks>=1&&P.coal>=1){P.sticks--;P.coal--;P.torchOn=true;
    msg='🔥 Torch jal gayi — raat mein roshni rahegi!'}else ok=false}
  toast(ok?msg:'Saaman kam hai, pehle jama karo');beep(ok?760:220,.12,'sine',.06);
@@ -682,7 +688,7 @@ function stepPlayer(dt){
  P.pos.y+=P.vel.y*dt;collideAxis('y');
  P.pos.x=clamp(P.pos.x,1,SIZE-1);P.pos.z=clamp(P.pos.z,1,SIZE-1);
  if(P.pos.y<1){P.pos.y=groundY(P.pos.x,P.pos.z)+.1;P.vel.y=0}
- if(P.onGround&&fallSpeed<-15&&!P.fly)hurt(2,'🦵 Girne se chot lagi!');
+ if(P.onGround&&fallSpeed<-13)hurt(Math.min(10,Math.round((-fallSpeed-12)/2)),'🦵 Girne se chot lagi!');
  const moving=Math.hypot(P.vel.x,P.vel.z);
  walkCycle+=moving*dt*1.9;
  return moving;
@@ -869,13 +875,14 @@ function animalSound(kind){if(!SET.sound||!playing)return;
 setInterval(()=>{if(!playing)return;const kinds=['sheep','chicken','cow'];
  animalSound(kinds[Math.random()*3|0])},7000);
 
+let _fpsN=0,_fpsT=performance.now();setInterval(()=>{const el=$('fpsBox');if(el)el.textContent='FPS '+Math.round(_fpsN*1000/(performance.now()-_fpsT));_fpsN=0;_fpsT=performance.now()},1000);
 /* ---------- main loop ---------- */
 genWorld();rebuild();
 P.pos.set(20,groundY(20,42)+.1,42);
 if(SET.quality!=='low'){SET.quality='low'}applySettings();drawHud();
 const clockT=new THREE.Clock();
 function animate(){
- requestAnimationFrame(animate);
+ requestAnimationFrame(animate);_fpsN++;
  const dt=Math.min(clockT.getDelta(),.05);
  hurtCd-=dt;
  let moving=0;
@@ -910,11 +917,11 @@ function animate(){
   const back=P.cam===1?4.6:-4.6;
   camera.position.set(
    P.pos.x+Math.sin(P.yaw)*Math.cos(P.pitch)*back,
-   P.pos.y+2.1-Math.sin(P.pitch)*back*.55,
+   Math.max(P.pos.y+2.3-Math.sin(P.pitch)*back*.55,groundY(P.pos.x+Math.sin(P.yaw)*back,P.pos.z+Math.cos(P.yaw)*back)+.6),
    P.pos.z+Math.cos(P.yaw)*Math.cos(P.pitch)*back);
  }
  camera.rotation.order='YXZ';camera.rotation.y=P.yaw;camera.rotation.x=P.pitch;
- if(P.cam!==0)camera.lookAt(P.pos.x,P.pos.y+1.45,P.pos.z);
+ if(P.cam!==0)camera.lookAt(P.pos.x+Math.cos(P.yaw)*.9,P.pos.y+1.6,P.pos.z-Math.sin(P.yaw)*.9);
  // highlight
  const h=playing?rayHit():null;
  hl.visible=!!h;if(h)hl.position.set(h.x+.5,h.y+.5,h.z+.5);
