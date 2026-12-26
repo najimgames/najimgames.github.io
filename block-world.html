@@ -26,7 +26,7 @@ canvas{display:block}
 #topbtns{display:flex;gap:8px;pointer-events:auto}
 .tbtn{width:44px;height:44px;border-radius:50%;border:1px solid #fff6;background:#0007;color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(4px)}
 .tbtn:active{background:#fff;color:#123}
-#joy{position:fixed;left:22px;bottom:118px;width:124px;height:124px;border-radius:50%;background:#fff2;border:2px solid #fff6;z-index:7;display:none}
+#joy{transition:opacity .4s;position:fixed;left:22px;bottom:118px;width:124px;height:124px;border-radius:50%;background:#fff2;border:2px solid #fff6;z-index:7;display:none}
 #stick{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:#fffb;transform:translate(-50%,-50%);box-shadow:0 4px 14px #0007}
 #touchbtns{position:fixed;right:16px;bottom:112px;z-index:7;display:none;flex-direction:column;gap:10px;align-items:flex-end}
 .abtn{min-width:66px;height:58px;padding:0 14px;border-radius:18px;border:2px solid #fff7;background:#0008;color:#fff;font-size:15px;font-weight:900;cursor:pointer;backdrop-filter:blur(4px)}
@@ -839,6 +839,14 @@ setInterval(()=>{if(peer&&!peer._micHook){peer._micHook=1;
 let deferredPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 $('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}
  else toast('Chrome menu ⋮ se "Add to Home screen" dabao, app ban jayega')};
+
+/* joystick auto-hide */
+(function(){const j=document.getElementById('joy');let t;
+ function show(){j.style.opacity='1';clearTimeout(t);t=setTimeout(()=>{if(!joyVec.x&&!joyVec.y)j.style.opacity='0'},2500)}
+ j.addEventListener('pointerdown',show);j.addEventListener('pointermove',show);
+ document.addEventListener('touchstart',e=>{if(e.touches[0].clientX<innerWidth/2)show()},{passive:true});
+ show()})();
+
 /* ---------- main loop ---------- */
 genWorld();rebuild();
 P.pos.set(20,groundY(20,42)+.1,42);
