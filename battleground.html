@@ -25,6 +25,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8ec9e8;font-family:sy
 #hpbar{height:100%;width:100%;background:linear-gradient(90deg,#37d94f,#b6ff5e);transition:width .2s}
 #ammo{font-size:26px;font-weight:900;text-shadow:0 2px 5px #000;margin-top:4px}
 #ammo small{font-size:14px;opacity:.85}
+#compass{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;
+ transform:translateX(-50%);z-index:7;width:min(46vw,340px);height:30px;overflow:hidden;
+ background:#0007;border:1px solid #fff4;border-radius:999px;pointer-events:none}
+#compassStrip{position:absolute;top:4px;left:50%;white-space:nowrap;font-weight:900;
+ font-size:15px;letter-spacing:14px;text-shadow:0 1px 3px #000}
+#compass:after{content:"▼";position:absolute;left:50%;top:1px;transform:translateX(-50%);
+ color:#ffb020;font-size:11px}
 #killfeed{position:fixed;top:126px;right:12px;z-index:6;text-align:right;font-weight:800;
  font-size:13.5px;text-shadow:0 1px 4px #000;pointer-events:none;line-height:1.7}
 #joy{position:fixed;left:22px;bottom:104px;width:124px;height:124px;border-radius:50%;
@@ -81,6 +88,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8ec9e8;font-family:sy
  </div>
  <canvas id="map" width="208" height="208"></canvas>
 </div>
+<div id="compass"><div id="compassStrip">N · NE · E · SE · S · SW · W · NW · N · NE · E · SE · S · SW · W · NW · N</div></div>
 <div id="killfeed"></div>
 <div id="hud">
  <div id="hpwrap"><div id="hpbar"></div></div>
@@ -88,7 +96,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8ec9e8;font-family:sy
 </div>
 <div id="joy"><div id="stick"></div></div>
 <div id="btns">
- <div class="row"><button class="abtn" id="scopeBtn">🔭 Scope</button><button class="abtn" id="jumpBtn">⬆ Jump</button></div>
+ <div class="row"><button class="abtn" id="crouchBtn">🧎 Baitho</button><button class="abtn" id="proneBtn">⬇ Leto</button></div>
+ <div class="row"><button class="abtn" id="weaponBtn">🔫 Banduk 2</button><button class="abtn" id="scopeBtn">🔭 Scope</button><button class="abtn" id="jumpBtn">⬆ Jump</button></div>
  <div class="row"><button class="abtn" id="reloadBtn">🔄 Reload</button><button class="abtn" id="fireBtn">🔥 FIRE</button></div>
 </div>
 
@@ -222,14 +231,16 @@ scene.add(clouds);
 /* obstacles: houses, trees, crates, rocks */
 var obstacles=[]; /* {x,z,r} circle collision */
 function addObstacle(x,z,r){obstacles.push({x:x,z:z,r:r})}
+var HOUSE_COLORS=[0xe8a15c,0x7fb2d9,0xe6d3ac,0xd98c8c,0xa8c69a,0xf0e0b8];
 function house(x,z,rot){
  var g=new THREE.Group();
- var walls=new THREE.Mesh(new THREE.BoxGeometry(9,4.4,8),
-  new THREE.MeshLambertMaterial({map:wallTex}));
- walls.position.y=2.2;walls.castShadow=true;walls.receiveShadow=true;g.add(walls);
+ var floors=rnd()<.45?2:1,wh=floors*4.2;
+ var walls=new THREE.Mesh(new THREE.BoxGeometry(9,wh,8),
+  new THREE.MeshLambertMaterial({map:wallTex,color:HOUSE_COLORS[(rnd()*HOUSE_COLORS.length)|0]}));
+ walls.position.y=wh/2;walls.castShadow=true;walls.receiveShadow=true;g.add(walls);
  var roof=new THREE.Mesh(new THREE.ConeGeometry(7.4,3,4),
   new THREE.MeshLambertMaterial({map:roofTex}));
- roof.position.y=5.9;roof.rotation.y=Math.PI/4;roof.scale.set(1,1,.88);
+ roof.position.y=wh+1.5;roof.rotation.y=Math.PI/4;roof.scale.set(1,1,.88);
  roof.castShadow=true;g.add(roof);
  var door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.8,.18),
   new THREE.MeshLambertMaterial({color:0x5d3f20}));
@@ -237,7 +248,8 @@ function house(x,z,rot){
  [-2.8,2.8].forEach(function(wx){
   var win=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.4,.16),
    new THREE.MeshPhongMaterial({color:0xbfe6f5,shininess:200}));
-  win.position.set(wx,2.7,4.05);g.add(win)});
+  win.position.set(wx,2.7,4.05);g.add(win);
+  if(floors===2){var win2=win.clone();win2.position.y=6.4;g.add(win2)}});
  g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
  addObstacle(x,z,6.1);
 }
@@ -296,6 +308,35 @@ var lootCrates=[];
   lootCrates.push(crate(Math.cos(a3)*d3,Math.sin(a3)*d3,k%2?'heal':'ammo'));
  }
 })();
+/* sadak, ghaas, pahad */
+(function(){
+ var roadM=new THREE.MeshLambertMaterial({color:0x4a4a4f});
+ [[0,0,0,190,7],[0,0,Math.PI/2,190,7],[-30,10,.7,150,6],[34,-8,-.6,150,6]].forEach(function(r){
+  var road=new THREE.Mesh(new THREE.PlaneGeometry(r[4],r[3]),roadM);
+  road.rotation.x=-Math.PI/2;road.rotation.z=r[2];
+  road.position.set(r[0],.04,r[1]);road.receiveShadow=true;scene.add(road);
+  var line=new THREE.Mesh(new THREE.PlaneGeometry(.35,r[3]),
+   new THREE.MeshBasicMaterial({color:0xf5e9b8}));
+  line.rotation.x=-Math.PI/2;line.rotation.z=r[2];
+  line.position.set(r[0],.06,r[1]);scene.add(line);
+ });
+ var tuft=new THREE.InstancedMesh(new THREE.ConeGeometry(.32,.85,5),
+  new THREE.MeshLambertMaterial({color:0x4c9434}),420);
+ var m4=new THREE.Matrix4();
+ for(var i=0;i<420;i++){
+  var a=rnd()*6.28,d=6+rnd()*86;
+  m4.makeTranslation(Math.cos(a)*d,.4,Math.sin(a)*d);
+  tuft.setMatrixAt(i,m4);
+ }
+ tuft.instanceMatrix.needsUpdate=true;scene.add(tuft);
+ for(var j=0;j<9;j++){
+  var hill=new THREE.Mesh(new THREE.ConeGeometry(26+rnd()*22,13+rnd()*10,9),
+   new THREE.MeshLambertMaterial({color:0x6d9a58}));
+  var ha=j/9*6.28+rnd()*.4;
+  hill.position.set(Math.cos(ha)*155,4,Math.sin(ha)*155);
+  scene.add(hill);
+ }
+})();
 /* zone wall */
 var zoneWall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,26,64,1,true),
  new THREE.MeshBasicMaterial({color:0x3d9bff,transparent:true,opacity:.20,
@@ -303,13 +344,14 @@ var zoneWall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,26,64,1,true),
 zoneWall.position.y=13;scene.add(zoneWall);
 
 /* soldier character (photo wala look) */
-function buildSoldier(shirtColor){
+function buildSoldier(shirtColor,heroLook){
  var g=new THREE.Group();
  var camo=new THREE.MeshLambertMaterial({map:camoTex});
  var dark=new THREE.MeshLambertMaterial({color:0x2c2f28});
  var skin=new THREE.MeshLambertMaterial({color:0xd9a06b});
  var vestM=new THREE.MeshLambertMaterial({color:shirtColor||0x3f4636});
- var torso=new THREE.Mesh(new THREE.BoxGeometry(.72,.82,.42),camo);
+ var torso=new THREE.Mesh(new THREE.BoxGeometry(.72,.82,.42),
+  heroLook?new THREE.MeshLambertMaterial({color:0xd63c5a}):camo);
  torso.position.y=1.12;torso.castShadow=true;g.add(torso);
  var vest=new THREE.Mesh(new THREE.BoxGeometry(.8,.66,.52),vestM);
  vest.position.y=1.16;vest.castShadow=true;g.add(vest);
@@ -317,12 +359,13 @@ function buildSoldier(shirtColor){
   var pouch=new THREE.Mesh(new THREE.BoxGeometry(.2,.3,.12),dark);
   pouch.position.set(i*.24,.92,.3);g.add(pouch)}
  var pack=new THREE.Mesh(new THREE.BoxGeometry(.62,.8,.34),
-  new THREE.MeshLambertMaterial({color:0x55604a}));
+  new THREE.MeshLambertMaterial({color:heroLook?0x22242a:0x55604a}));
  pack.position.set(0,1.18,-.42);pack.castShadow=true;g.add(pack);
  var head=new THREE.Mesh(new THREE.SphereGeometry(.31,14,12),skin);
  head.position.y=1.82;head.castShadow=true;g.add(head);
  var helmet=new THREE.Mesh(new THREE.SphereGeometry(.37,14,10,0,Math.PI*2,0,Math.PI*.55),
-  new THREE.MeshLambertMaterial({map:camoTex}));
+  heroLook?new THREE.MeshLambertMaterial({color:0xf2f2f2}):
+   new THREE.MeshLambertMaterial({map:camoTex}));
  helmet.position.y=1.88;helmet.castShadow=true;g.add(helmet);
  var brim=new THREE.Mesh(new THREE.CylinderGeometry(.4,.42,.07,14),dark);
  brim.position.y=1.9;g.add(brim);
@@ -359,16 +402,57 @@ function buildSoldier(shirtColor){
   new THREE.MeshBasicMaterial({color:0xffc93d,transparent:true,opacity:0}));
  flash.position.set(0,.05,1.02);rifle.add(flash);
  rifle.position.set(.3,1.32,.42);g.add(rifle);
+ if(heroLook){
+  var stripe=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.78),
+   new THREE.MeshLambertMaterial({color:0xd63c2f}));
+  stripe.position.set(0,2.22,0);g.add(stripe);
+  var backGun=new THREE.Group();
+  var bgBody=new THREE.Mesh(new THREE.BoxGeometry(.1,.18,1.15),dark);backGun.add(bgBody);
+  var bgBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.45,8),dark);
+  bgBarrel.rotation.x=Math.PI/2;bgBarrel.position.z=.75;backGun.add(bgBarrel);
+  backGun.position.set(-.34,1.35,-.55);backGun.rotation.set(.5,0,.65);g.add(backGun);
+ }
  armR.rotation.x=-1.15;armR.rotation.z=-.25;
  armL.rotation.x=-1.3;armL.rotation.z=.55;
  return {g:g,armL:armL,armR:armR,legL:legL,legR:legR,head:head,rifle:rifle,flash:flash,torso:torso};
 }
-var hero=buildSoldier(0x3f4636);scene.add(hero.g);
+var hero=buildSoldier(0x2c2f28,true);scene.add(hero.g);
 
+/* parachute */
+var canopy=new THREE.Group();
+(function(){
+ var dome=new THREE.Mesh(new THREE.SphereGeometry(2.6,16,10,0,Math.PI*2,0,Math.PI*.5),
+  new THREE.MeshLambertMaterial({color:0x2c3e50,side:THREE.DoubleSide}));
+ dome.position.y=3.4;canopy.add(dome);
+ var lineM=new THREE.LineBasicMaterial({color:0x222222});
+ [[-2.2,0],[2.2,0],[0,-2.2],[0,2.2]].forEach(function(p){
+  var geo=new THREE.BufferGeometry().setFromPoints(
+   [new THREE.Vector3(p[0],3.4,p[1]),new THREE.Vector3(0,1.7,0)]);
+  canopy.add(new THREE.Line(geo,lineM));
+ });
+ canopy.visible=false;scene.add(canopy);
+})();
+/* supply drop */
+var drop=null,dropTimer=42;
+function spawnDrop(){
+ var g=new THREE.Group();
+ var box=new THREE.Mesh(new THREE.BoxGeometry(1.9,1.5,1.9),
+  new THREE.MeshLambertMaterial({color:0xb03a2e}));
+ box.position.y=.75;box.castShadow=true;g.add(box);
+ var dome=new THREE.Mesh(new THREE.SphereGeometry(2.1,14,9,0,Math.PI*2,0,Math.PI*.5),
+  new THREE.MeshLambertMaterial({color:0xe8e2d2,side:THREE.DoubleSide}));
+ dome.position.y=3.6;g.add(dome);
+ var a=rnd()*6.28,d=rnd()*zoneR*.55;
+ g.position.set(zoneCx+Math.cos(a)*d,46,zoneCz+Math.sin(a)*d);
+ scene.add(g);drop={g:g,landed:false};
+ toast('📦 Supply drop gir raha hai — laal dabba dhundho!');
+ feed('📦 Supply drop aaya hai');
+}
 /* state */
 var P={pos:new THREE.Vector3(0,0,58),velY:0,yaw:Math.PI,pitch:-.06,hp:100,
- ammo:30,reserve:90,kills:0,onGround:true,scoped:false};
+ ammo:30,reserve:90,ammo2:5,reserve2:20,weapon:0,kills:0,onGround:true,scoped:false,stance:0,dropping:false};
 var bots=[],playing=false,over=false,zoneR=WORLD_R,zoneTarget=WORLD_R,zoneTimer=26,zonePhase=0;
+var zoneCx=0,zoneCz=0,zoneTx=0,zoneTz=0;
 var keys={},joyVec={x:0,y:0},walkCycle=0,fireHeld=false,fireCd=0,reloadT=0;
 var BOT_NAMES=['Raja','Veer','Arjun','Karan','Rohit','Aman','Sahil','Nikhil','Vikram','Suraj','Deepak','Manish'];
 var BOT_COLORS=[0x6e3b2e,0x2e4a6e,0x5c2e6e,0x6e5a2e,0x2e6e5a,0x71303a];
@@ -390,9 +474,9 @@ function drawHud(){
  $('hpbar').style.width=clamp(P.hp,0,100)+'%';
  $('hpbar').style.background=P.hp>45?'linear-gradient(90deg,#37d94f,#b6ff5e)':
   P.hp>22?'linear-gradient(90deg,#ffb020,#ffd94d)':'linear-gradient(90deg,#e53935,#ff7a5e)';
- $('ammo').innerHTML=(reloadT>0?'🔄 Reload…':P.ammo+' <small>/ '+P.reserve+' &nbsp;·&nbsp; 🔫 Rifle</small>');
+ $('ammo').innerHTML=reloadT>0?'🔄 Reload…':(P.weapon===0?P.ammo+' <small>/ '+P.reserve+' &nbsp;·&nbsp; 🔫 Rifle</small>':P.ammo2+' <small>/ '+P.reserve2+' &nbsp;·&nbsp; 🎯 Sniper</small>');
  var alive=1+bots.filter(function(b){return b.hp>0}).length;
- $('alivePill').textContent='👥 Alive: '+alive+' &nbsp;·&nbsp; 🎯 Kills: '+P.kills;
+ $('alivePill').textContent='👥 Remaining: '+alive+' · Finished: '+P.kills;
  $('zonePill').textContent=zoneR>zoneTarget+1?'⭕ Zone chhota ho raha hai!':
   '⭕ Zone '+Math.max(0,Math.ceil(zoneTimer))+'s mein chhota hoga';
 }
@@ -414,13 +498,16 @@ function spawnBots(){
  }
 }
 function resetGame(){
- P.pos.set(0,0,58);P.velY=0;P.yaw=Math.PI;P.pitch=-.06;P.hp=100;
- P.ammo=30;P.reserve=90;P.kills=0;P.scoped=false;
+ P.pos.set(0,52,58);P.velY=0;P.yaw=Math.PI;P.pitch=-.06;P.hp=100;
+ P.ammo=30;P.reserve=90;P.ammo2=5;P.reserve2=20;P.weapon=0;P.kills=0;P.scoped=false;
+ P.stance=0;P.dropping=true;canopy.visible=true;
  zoneR=WORLD_R;zoneTarget=WORLD_R;zoneTimer=26;zonePhase=0;over=false;reloadT=0;
+ zoneCx=0;zoneCz=0;zoneTx=0;zoneTz=0;dropTimer=42;
+ if(drop){scene.remove(drop.g);drop=null}
  lootCrates.forEach(function(c){c.taken=false;c.g.visible=true});
  spawnBots();drawHud();
  $('killfeed').innerHTML='';
- toast('🪂 Island par utar gaye! Aakhri bacha khiladi jeetega');
+ toast('🪂 Parachute se utar rahe ho — joystick se disha badlo!');
 }
 function endGame(win,msg){
  over=true;playing=false;document.exitPointerLock&&document.exitPointerLock();
@@ -450,9 +537,13 @@ function muzzlePos(s){
  var v=new THREE.Vector3();s.flash.getWorldPosition(v);return v;
 }
 function shoot(){
- if(!playing||over||fireCd>0||reloadT>0)return;
- if(P.ammo<=0){beep(220,.08);toast('Goli khatm! Reload karo 🔄');startReload();return}
- fireCd=.14;P.ammo--;gunSound();drawHud();
+ if(!playing||over||fireCd>0||reloadT>0||P.dropping)return;
+ var curAmmo=P.weapon===0?P.ammo:P.ammo2;
+ if(curAmmo<=0){beep(220,.08);toast('Goli khatm! Reload karo 🔄');startReload();return}
+ fireCd=P.weapon===0?.14:.95;
+ if(P.weapon===0)P.ammo--;else P.ammo2--;
+ P.pitch=clamp(P.pitch+(P.weapon===0?.011:.035),-.75,.75);
+ gunSound();drawHud();
  hero.flash.material.opacity=1;
  var dir=new THREE.Vector3(-Math.sin(P.yaw)*Math.cos(P.pitch),
   Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
@@ -472,7 +563,7 @@ function shoot(){
  var end=origin.clone().add(dir.clone().multiplyScalar(best?bestT:90));
  tracer(muzzlePos(hero),end);
  if(best){
-  var dmg=best.headshot?55:26;
+  var dmg=P.weapon===1?(best.headshot?100:72):(best.headshot?55:26);
   best.hp-=dmg;
   $('hitmark').style.opacity=1;
   setTimeout(function(){$('hitmark').style.opacity=0},110);
@@ -492,8 +583,15 @@ function shoot(){
  drawHud();
 }
 function startReload(){
- if(reloadT>0||P.ammo>=30||P.reserve<=0)return;
- reloadT=1.5;beep(420,.12,'square',.05);drawHud();
+ var mag=P.weapon===0?30:5,cur=P.weapon===0?P.ammo:P.ammo2,
+     res=P.weapon===0?P.reserve:P.reserve2;
+ if(reloadT>0||cur>=mag||res<=0)return;
+ reloadT=P.weapon===0?1.5:2.2;beep(420,.12,'square',.05);drawHud();
+}
+function switchWeapon(){
+ P.weapon=P.weapon===0?1:0;reloadT=0;
+ toast(P.weapon===0?'🔫 Rifle haath mein':'🎯 Sniper haath mein — scope se nishana pakka');
+ beep(560,.09,'square',.05);drawHud();
 }
 function hurtPlayer(n,fromName){
  if(over)return;
@@ -513,6 +611,10 @@ function checkWin(){
 addEventListener('keydown',function(e){keys[e.code]=true;
  if(e.code==='Space')e.preventDefault();
  if(e.code==='KeyR')startReload();
+ if(e.code==='Digit1'&&P.weapon!==0)switchWeapon();
+ if(e.code==='Digit2'&&P.weapon!==1)switchWeapon();
+ if(e.code==='KeyC')setStance(P.stance===1?0:1);
+ if(e.code==='KeyZ')setStance(P.stance===2?0:2);
 });
 addEventListener('keyup',function(e){keys[e.code]=false});
 var dragging=false,lastX=0,lastY=0;
@@ -542,6 +644,11 @@ function toggleScope(){P.scoped=!P.scoped;
  toast(P.scoped?'🔭 Scope ON':'👀 Scope OFF')}
 $('scopeBtn').onclick=toggleScope;
 $('reloadBtn').onclick=startReload;
+$('weaponBtn').onclick=switchWeapon;
+function setStance(n){P.stance=n;
+ toast(['🧍 Khade ho gaye','🧎 Baith gaye — nishana pakka','⬇ Let gaye — ghaas mein chhup sakte ho'][n])}
+$('crouchBtn').onclick=function(){setStance(P.stance===1?0:1)};
+$('proneBtn').onclick=function(){setStance(P.stance===2?0:2)};
 var jumpHeld=false;
 $('jumpBtn').addEventListener('pointerdown',function(e){e.preventDefault();jumpHeld=true});
 addEventListener('pointerup',function(){jumpHeld=false});
@@ -606,18 +713,27 @@ function stepPlayer(dt){
  if(keys.KeyW)iz-=1;if(keys.KeyS)iz+=1;if(keys.KeyA)ix-=1;if(keys.KeyD)ix+=1;
  var l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
  var sprint=keys.ShiftLeft||keys.ShiftRight||l>.92;
- var speed=P.scoped?3.2:sprint?8.2:5.4;
+ var speed=P.dropping?7:P.scoped?3.2:P.stance===2?1.7:P.stance===1?3:sprint?8.2:5.4;
  var sin=Math.sin(P.yaw),cos=Math.cos(P.yaw);
  var vx=(ix*cos-iz*sin)*speed,vz=(-ix*sin-iz*cos)*speed;
  P.pos.x+=vx*dt;P.pos.z+=vz*dt;
  collide(P.pos,.55);
- if((jumpHeld||keys.Space)&&P.onGround){P.velY=7.6;P.onGround=false}
- P.velY-=24*dt;P.pos.y+=P.velY*dt;
- if(P.pos.y<=0){P.pos.y=0;P.velY=0;P.onGround=true}
+ if(P.dropping){
+  P.pos.y-=5.2*dt;
+  canopy.position.set(P.pos.x,P.pos.y,P.pos.z);
+  if(P.pos.y<=0){P.pos.y=0;P.dropping=false;canopy.visible=false;P.onGround=true;
+   toast('🪂 Utar gaye! Banduk uthao aur jeeto');beep(500,.2,'sine',.07)}
+ }else{
+  if((jumpHeld||keys.Space)&&P.onGround&&P.stance===0){P.velY=7.6;P.onGround=false}
+  P.velY-=24*dt;P.pos.y+=P.velY*dt;
+  if(P.pos.y<=0){P.pos.y=0;P.velY=0;P.onGround=true}
+ }
  var moving=Math.hypot(vx,vz);
  walkCycle+=moving*dt*1.75;
  hero.g.position.set(P.pos.x,P.pos.y+(moving>.4?Math.abs(Math.sin(walkCycle*2))*.06:0),P.pos.z);
  hero.g.rotation.y=P.yaw+Math.PI;
+ hero.g.rotation.x=P.stance===2&&!P.dropping?-Math.PI/2.25:0;
+ hero.g.scale.y=P.stance===1&&!P.dropping?.72:1;
  hero.rifle.rotation.x=-P.pitch;
  animateSoldier(hero,walkCycle*2,moving,dt,true);
  /* loot */
@@ -636,9 +752,9 @@ function stepBots(dt){
  bots.forEach(function(b){
   if(b.hp<=0)return;
   var dx=P.pos.x-b.x,dz=P.pos.z-b.z,distP=Math.hypot(dx,dz);
-  var dc=Math.hypot(b.x,b.z);
+  var dc=Math.hypot(b.x-zoneCx,b.z-zoneCz);
   var tx,tz,speed=3.6;
-  if(dc>zoneR-6){tx=-b.x/dc;tz=-b.z/dc;speed=5}
+  if(dc>zoneR-6){tx=(zoneCx-b.x)/(dc||1);tz=(zoneCz-b.z)/(dc||1);speed=5}
   else if(distP<42){ /* player ke paas aao aur ghumo */
    var want=distP>17?1:distP<9?-1:0;
    tx=dx/distP*want+(-dz/distP)*b.strafe*.55;
@@ -702,13 +818,16 @@ function stepZone(dt){
  zoneTimer-=dt;
  if(zoneTimer<=0&&zonePhase<5){
   zonePhase++;zoneTarget=Math.max(13,WORLD_R*Math.pow(.62,zonePhase));
+  var za=rnd()*6.28,zd=rnd()*(zoneR-zoneTarget)*.8;
+  zoneTx=zoneCx+Math.cos(za)*zd;zoneTz=zoneCz+Math.sin(za)*zd;
   zoneTimer=34;
   toast('⭕ Zone chhota ho raha hai — gol ghare ke andar jao!');
   beep(520,.3,'sine',.07);
  }
- if(zoneR>zoneTarget)zoneR=Math.max(zoneTarget,zoneR-dt*2.1);
- zoneWall.scale.set(zoneR,1,zoneR);
- if(Math.hypot(P.pos.x,P.pos.z)>zoneR&&playing&&!over){
+ if(zoneR>zoneTarget){zoneR=Math.max(zoneTarget,zoneR-dt*2.1);
+  zoneCx=lerp(zoneCx,zoneTx,dt*.12);zoneCz=lerp(zoneCz,zoneTz,dt*.12)}
+ zoneWall.scale.set(zoneR,1,zoneR);zoneWall.position.x=zoneCx;zoneWall.position.z=zoneCz;
+ if(Math.hypot(P.pos.x-zoneCx,P.pos.z-zoneCz)>zoneR&&playing&&!over&&!P.dropping){
   P.hp-=dt*3.2;drawHud();
   if(P.hp<=0){P.hp=0;endGame(false,'Zone ke bahar reh gaye.')}
  }
@@ -721,7 +840,7 @@ function drawMap(){
  c.fillStyle='#e4d29a';c.beginPath();
  c.arc(mid,mid,WORLD_R*sc,0,7);c.arc(mid,mid,(WORLD_R-5)*sc,0,7,true);c.fill();
  c.strokeStyle='#3d9bff';c.lineWidth=4;c.beginPath();
- c.arc(mid,mid,zoneR*sc,0,7);c.stroke();
+ c.arc(mid+zoneCx*sc,mid+zoneCz*sc,zoneR*sc,0,7);c.stroke();
  c.fillStyle='#5d4a33';
  obstacles.forEach(function(o){if(o.r>3)c.fillRect(mid+o.x*sc-3,mid+o.z*sc-3,6,6)});
  bots.forEach(function(b){if(b.hp<=0)return;
@@ -746,10 +865,26 @@ function animate(){
  sea.position.y=-.55+Math.sin(performance.now()*.001)*.06;
  fireCd-=dt;
  if(reloadT>0){reloadT-=dt;
-  if(reloadT<=0){var need=30-P.ammo,take=Math.min(need,P.reserve);
-   P.ammo+=take;P.reserve-=take;beep(640,.1,'square',.05);drawHud()}}
+  if(reloadT<=0){
+   if(P.weapon===0){var need=30-P.ammo,take=Math.min(need,P.reserve);
+    P.ammo+=take;P.reserve-=take}
+   else{var need2=5-P.ammo2,take2=Math.min(need2,P.reserve2);
+    P.ammo2+=take2;P.reserve2-=take2}
+   beep(640,.1,'square',.05);drawHud()}}
  if(playing&&!over){
   stepPlayer(dt);stepBots(dt);stepZone(dt);
+  $('compassStrip').style.transform='translateX(calc(-50% + '+(P.yaw*57.3*1.35)+'px))';
+  dropTimer-=dt;if(dropTimer<=0&&!drop)spawnDrop();
+  if(drop&&!drop.landed){
+   drop.g.position.y-=4.5*dt;
+   if(drop.g.position.y<=0){drop.g.position.y=0;drop.landed=true;
+    toast('📦 Supply drop zameen par hai!')}
+  }
+  if(drop&&drop.landed&&Math.hypot(P.pos.x-drop.g.position.x,P.pos.z-drop.g.position.z)<2.2){
+   P.hp=clamp(P.hp+60,0,100);P.reserve+=90;P.reserve2+=15;
+   toast('📦 Supply mila! Jaan + goliyan badh gayi');
+   scene.remove(drop.g);drop=null;dropTimer=55;drawHud();
+  }
   if(fireHeld)shoot();
   mapT-=dt;if(mapT<=0){mapT=.12;drawMap()}
  }
@@ -769,9 +904,9 @@ function animate(){
  var back=P.scoped?2.2:5.4,side=P.scoped?.55:1.05;
  var cx=P.pos.x+Math.sin(P.yaw)*Math.cos(P.pitch)*back+Math.cos(P.yaw)*side;
  var cz=P.pos.z+Math.cos(P.yaw)*Math.cos(P.pitch)*back-Math.sin(P.yaw)*side;
- var cy=P.pos.y+2.35-Math.sin(P.pitch)*back*.72;
+ var cy=P.pos.y+(P.stance===2?1.15:P.stance===1?1.8:2.35)-Math.sin(P.pitch)*back*.72;
  camera.position.set(cx,Math.max(cy,.55),cz);
- var look=P.pos.clone();look.y+=1.62;
+ var look=P.pos.clone();look.y+=P.stance===2?.8:1.62;
  look.x+=-Math.sin(P.yaw)*9;look.z+=-Math.cos(P.yaw)*9;
  look.y+=Math.sin(P.pitch)*9;
  camera.lookAt(look);
