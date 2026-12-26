@@ -226,8 +226,8 @@ const TYPES={
 const HOT=['grass','dirt','stone','log','plank','leaves','sand','glass','brick'];
 
 /* ---------- scene ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -237,7 +237,7 @@ scene.fog=new THREE.Fog(0x9fd4f2,55,130);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,300);
 const hemi=new THREE.HemisphereLight(0xcfeaff,0x6a8f5a,.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2d0,2.1);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.6;
 sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
 sun.shadow.camera.far=220;scene.add(sun);scene.add(sun.target);
 const torch=new THREE.PointLight(0xffa63d,0,14,1.6);scene.add(torch);
@@ -521,7 +521,7 @@ addEventListener('pointermove',e=>{
  if(!dragging||!playing)return;
  const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
  moved+=Math.abs(dx)+Math.abs(dy);
- const k=.005*SET.sens/100;P.yaw-=dx*k;P.pitch=clamp(P.pitch+(SET.invert?dy:-dy)*k,-1.45,1.45);
+ const k=.0032*SET.sens/100;P.yaw-=dx*k;P.pitch=clamp(P.pitch+(SET.invert?dy:-dy)*k,-1.45,1.45);
 });
 addEventListener('pointerup',()=>dragging=false);
 cvs.addEventListener('click',()=>{
