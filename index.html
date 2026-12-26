@@ -299,6 +299,7 @@
     Follow on Instagram @naji_m8889
   </a>
   <p>Najim Games · Created by Najim</p>
+<p id="visitorCount" style="font-weight:800">👀 Visitors: …</p>
 </footer>
 
 <script>
@@ -468,6 +469,11 @@ document.getElementById("addForm").addEventListener("submit", function (e) {
 });
 
 render();
+</script>
+<script>
+fetch('https://api.counterapi.dev/v1/najimgames/visits/up').then(r=>r.json()).then(d=>{
+ document.getElementById('visitorCount').textContent='👀 Visitors: '+(d.count||d.value||'');
+}).catch(()=>{document.getElementById('visitorCount').textContent=''});
 </script>
 </body>
 </html>
