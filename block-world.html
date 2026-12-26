@@ -288,7 +288,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(300,300),
 water.rotation.x=-Math.PI/2;water.position.set(28,3.42,28);scene.add(water);
 
 /* ---------- world ---------- */
-const SIZE=56,world=new Map(),key=(x,y,z)=>x+','+y+','+z;
+const SIZE=80,world=new Map(),key=(x,y,z)=>x+','+y+','+z;
 const getB=(x,y,z)=>world.get(key(x,y,z));
 function heightAt(x,z){return Math.round(5+Math.sin(x*.16)*1.7+Math.cos(z*.13)*1.9+Math.sin((x+z)*.07)*1.4)}
 function genWorld(){
@@ -324,6 +324,36 @@ function genWorld(){
   world.set(key(hx+dx,hh+4,hz+dz),'log');
  }
 }
+
+/* Indian landmarks */
+function landmarks(){
+ const B=(x,y,z,t)=>world.set(key(x,y,z),t);
+ // Taj Mahal (white marble = glass/plank mix, dome)
+ const tx=62,tz=14,th=heightAt(tx,tz);
+ for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++)B(tx+dx,th,tz+dz,'plank');
+ for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++)if(Math.abs(dx)===4||Math.abs(dz)===4)
+  for(let y=1;y<=4;y++)B(tx+dx,th+y,tz+dz,'glass');
+ for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if(Math.abs(dx)+Math.abs(dz)<=4)B(tx+dx,th+5,tz+dz,'glass');
+ for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)+Math.abs(dz)<=3)B(tx+dx,th+6,tz+dz,'glass');
+ B(tx,th+7,tz,'glass');B(tx,th+8,tz,'brick');
+ [[-6,-6],[6,-6],[-6,6],[6,6]].forEach(([dx,dz])=>{for(let y=1;y<=7;y++)B(tx+dx,th+y,tz+dz,'plank');B(tx+dx,th+8,tz+dz,'glass')});
+ // Qutub Minar (tall tapering tower)
+ const qx=14,qz=62,qh=heightAt(qx,qz);
+ for(let y=1;y<=16;y++){const r=y>12?0:1;
+  for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)B(qx+dx,qh+y,qz+dz,y%4===0?'plank':'brick')}
+ B(qx,qh+17,qz,'glass');
+ // Lucknow view: Bara Imambara style arched building + Gomti river bridge
+ const lx=60,lz=60,lh=heightAt(lx,lz);
+ for(let dx=-6;dx<=6;dx++)for(let dz=-3;dz<=3;dz++)B(lx+dx,lh,lz+dz,'brick');
+ for(let dx=-6;dx<=6;dx+=2)for(let y=1;y<=3;y++){B(lx+dx,lh+y,lz-3,'brick');B(lx+dx,lh+y,lz+3,'brick')}
+ for(let dx=-6;dx<=6;dx++)for(let dz=-3;dz<=3;dz++)B(lx+dx,lh+4,lz+dz,'plank');
+ for(let dx=-2;dx<=2;dx++)B(lx+dx,lh+5,lz,'glass');B(lx,lh+6,lz,'brick');
+ // India Gate
+ const ix=40,iz=70,ih=heightAt(ix,iz);
+ for(let y=1;y<=8;y++){B(ix-3,ih+y,iz,'brick');B(ix+3,ih+y,iz,'brick');B(ix-2,ih+y,iz,'brick');B(ix+2,ih+y,iz,'brick')}
+ for(let dx=-3;dx<=3;dx++){B(ix+dx,ih+9,iz,'brick');B(ix+dx,ih+10,iz,'plank')}
+}
+
 let meshes={};
 const boxGeo=new THREE.BoxGeometry(1,1,1);
 function rebuild(){
@@ -416,9 +446,26 @@ function buildZombie(){
  const legL=mk(-.17,.6,pants,.6,.27),legR=mk(.17,.6,pants,.6,.27);
  scene.add(g);return {g,armL,armR,legL,legR,hp:6,hitCd:0};
 }
+
+function buildBigCat(kind){ // sher / tiger
+ const g=new THREE.Group();
+ const bodyCol=kind==='tiger'?0xe07b1f:0xc9a24d, maneCol=0x6b3a12;
+ const mat=new THREE.MeshLambertMaterial({color:bodyCol}),dark=new THREE.MeshLambertMaterial({color:0x222222});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.8,.7,1.5),mat);body.position.y=.85;g.add(body);
+ if(kind==='tiger')for(let i=0;i<5;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(.84,.74,.14),dark);st.position.set(0,.85,-.6+i*.3);g.add(st)}
+ const head=new THREE.Mesh(new THREE.BoxGeometry(.62,.6,.6),mat);head.position.set(0,1.15,1);g.add(head);
+ if(kind==='lion'){const mane=new THREE.Mesh(new THREE.BoxGeometry(.95,1,.35),new THREE.MeshLambertMaterial({color:maneCol}));mane.position.set(0,1.15,.78);g.add(mane)}
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.9),mat);tail.position.set(0,1.05,-1.1);tail.rotation.x=-.6;g.add(tail);
+ const legs=[];[[-.28,.55],[.28,.55],[-.28,-.55],[.28,-.55]].forEach(q=>{
+  const piv=new THREE.Group();piv.position.set(q[0],.55,q[1]);
+  const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.55,.2),mat);l.position.y=-.27;piv.add(l);g.add(piv);legs.push(piv)});
+ scene.add(g);return {g,legs,dir:rnd()*6.28,t:rnd()*4,kind}}
+const bigCats=[];
 const sheep=[];for(let i=0;i<7;i++){const s=buildSheep();
  s.g.position.set(8+rnd()*40,10,8+rnd()*40);sheep.push(s)}
 let zombies=[];
+for(let i=0;i<2;i++){const c=buildBigCat('tiger');c.g.position.set(15+i*35,10,25+i*20);bigCats.push(c)}
+for(let i=0;i<2;i++){const c=buildBigCat('lion');c.g.position.set(30+i*30,10,55-i*15);bigCats.push(c)}
 function groundY(x,z){for(let y=40;y>=0;y--)if(getB(Math.floor(x),y,Math.floor(z)))return y+1;return 1}
 
 /* ---------- settings ---------- */
@@ -632,7 +679,7 @@ function loadGame(){
 }
 function newWorld(){
  localStorage.removeItem('najim-block-world-v1');
- genWorld();rebuild();
+ genWorld();landmarks();rebuild();
  Object.assign(inv,{grass:0,dirt:0,stone:0,log:0,plank:12,leaves:0,sand:0,glass:0,brick:0});
  Object.assign(P,{hp:20,hunger:20,xp:0,level:1,food:3,sticks:0,coal:0,torchOn:false,day:1,fly:false});
  P.pos.set(20,groundY(20,42)+.1,42);P.vel.set(0,0,0);timeOfDay=.32;
@@ -749,6 +796,12 @@ function updateMobs(dt,elev){
   s.legs[0].rotation.x=sw;s.legs[3].rotation.x=sw;
   s.legs[1].rotation.x=-sw;s.legs[2].rotation.x=-sw;
  }
+ for(const c of bigCats){c.t-=dt;if(c.t<=0){c.t=2+rnd()*4;c.dir=rnd()*6.28;c.idle=rnd()<.35}
+  const sp=c.idle?0:1.1,nx=c.g.position.x+Math.sin(c.dir)*sp*dt,nz=c.g.position.z+Math.cos(c.dir)*sp*dt;
+  if(nx>2&&nx<SIZE-2&&nz>2&&nz<SIZE-2){c.g.position.x=nx;c.g.position.z=nz}else c.dir+=2.4;
+  c.g.position.y=lerp(c.g.position.y,groundY(c.g.position.x,c.g.position.z),clamp(10*dt,0,1));
+  c.g.rotation.y=c.dir;const sw=sp?Math.sin(performance.now()*.011)*.5:0;
+  c.legs[0].rotation.x=sw;c.legs[3].rotation.x=sw;c.legs[1].rotation.x=-sw;c.legs[2].rotation.x=-sw}
  zombieTimer-=dt;
  if(elev<-.08&&zombieTimer<=0&&zombies.length<4){
   zombieTimer=14;
@@ -871,13 +924,14 @@ applyLang(localStorage.getItem('nbw-lang')||'en');
 function animalSound(kind){if(!SET.sound||!playing)return;
  if(kind==='sheep'){beep(520,.18,'sawtooth',.03);setTimeout(()=>beep(460,.22,'sawtooth',.03),140)} // bhed/goat meee
  else if(kind==='chicken'){beep(900,.07,'square',.025);setTimeout(()=>beep(1100,.07,'square',.025),110);setTimeout(()=>beep(800,.09,'square',.025),220)} // kukdu ku
+ else if(kind==='roar'){beep(90,.5,'sawtooth',.06);setTimeout(()=>beep(70,.6,'sawtooth',.06),250)}
  else if(kind==='cow'){beep(180,.4,'sawtooth',.035);setTimeout(()=>beep(150,.35,'sawtooth',.03),200)}} // moo
-setInterval(()=>{if(!playing)return;const kinds=['sheep','chicken','cow'];
+setInterval(()=>{if(!playing)return;const kinds=['sheep','chicken','cow','roar'];
  animalSound(kinds[Math.random()*3|0])},7000);
 
 let _fpsN=0,_fpsT=performance.now();setInterval(()=>{const el=$('fpsBox');if(el)el.textContent='FPS '+Math.round(_fpsN*1000/(performance.now()-_fpsT));_fpsN=0;_fpsT=performance.now()},1000);
 /* ---------- main loop ---------- */
-genWorld();rebuild();
+genWorld();landmarks();rebuild();
 P.pos.set(20,groundY(20,42)+.1,42);
 if(SET.quality!=='low'){SET.quality='low'}applySettings();drawHud();
 const clockT=new THREE.Clock();
