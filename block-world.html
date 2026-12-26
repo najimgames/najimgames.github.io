@@ -69,6 +69,7 @@ canvas{display:block}
 <div id="topbar">
   <div class="pill" id="clock">☀️ Day 1</div>
   <div id="topbtns">
+    <button class="tbtn" id="fsBtn" title="Full Screen">⛶</button>
     <button class="tbtn" id="camBtn" title="Camera">📷</button>
     <button class="tbtn" id="setBtn" title="Settings">⚙️</button>
     <button class="tbtn" id="craftBtn" title="Craft">🛠️</button>
@@ -762,6 +763,7 @@ function syncSetUI(){
 }
 function openSettings(){syncSetUI();$('setScr').classList.remove('hidden');
  document.exitPointerLock?.()}
+$('fsBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Full screen is phone par nahi chala'))};
 $('setBtn').onclick=openSettings;$('setBtn2').onclick=openSettings;$('setBtn3').onclick=openSettings;
 $('setClose').onclick=()=>{$('setScr').classList.add('hidden');saveSettings();
  toast('⚙️ Setting save ho gayi!')};
