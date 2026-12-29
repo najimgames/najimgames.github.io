@@ -9,7 +9,7 @@
 <meta property="og:title" content="🎁 Happy New Year! Tumhare Liye Ek Tohfa">
 <meta property="og:description" content="Gift kholo aur dekho — Najim ki taraf se ❤️">
 <meta property="og:image" content="https://najimgames.github.io/gift-preview.jpg">
-<meta property="og:url" content="https://najimgames.github.io/new-year.html">
+<meta property="og:url" content=""+giftUrl()+">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -516,6 +516,8 @@
           <div>
             <label for="fromName">✍️ Tumhara naam</label>
             <input id="fromName" type="text" maxlength="24" autocomplete="off" value="Najim" />
+            <label for="videoLink">🎥 Video link (chaaho to)</label>
+            <input id="videoLink" type="url" autocomplete="off" placeholder="Video ka link yahan daalo" />
           </div>
         </div>
         <p class="name-hint">Naam likhkar gift kholo — Happy New Year usi ke naam ke saath khulega!</p>
@@ -1232,12 +1234,13 @@
           clearTimeout(toastTimer);
           toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
         }
+        function giftUrl(){var v=document.getElementById("videoLink").value.trim();return "https://najimgames.github.io/new-year.html"+(v?"?v="+encodeURIComponent(v):"");}
         function wishText() {
           var who = toName.value.trim();
           var from = fromName.value.trim() || "Najim";
           return who
-            ? "\u{1F381} Happy New Year " + who + "! \u{1F389} Naya saal tumhare liye dher saari khushiyan, sehat aur kamyabi lekar aaye. \u2014 " + from + " ki taraf se \u2764\uFE0F https://najimgames.github.io/new-year.html"
-            : "\u{1F381} Happy New Year! \u{1F389} Naya saal tumhare liye dher saari khushiyan, sehat aur kamyabi lekar aaye. \u2014 " + from + " ki taraf se \u2764\uFE0F https://najimgames.github.io/new-year.html";
+            ? "\u{1F381} Happy New Year " + who + "! \u{1F389} Naya saal tumhare liye dher saari khushiyan, sehat aur kamyabi lekar aaye. \u2014 " + from + " ki taraf se \u2764\uFE0F "+giftUrl()+"
+            : "\u{1F381} Happy New Year! \u{1F389} Naya saal tumhare liye dher saari khushiyan, sehat aur kamyabi lekar aaye. \u2014 " + from + " ki taraf se \u2764\uFE0F "+giftUrl()+";
         }
         /* Har app ka asli share link, message pehle se likha hua.
            IMPORTANT: bahar wale links par target="_blank" hai — page ek
@@ -1270,6 +1273,7 @@
         refreshShareLinks();
         toName.addEventListener("input", refreshShareLinks);
         fromName.addEventListener("input", refreshShareLinks);
+        document.getElementById("videoLink").addEventListener("input", refreshShareLinks);
         /* Message copy karo (Instagram/Facebook me paste karne ke liye) */
         function copyWish(cb) {
           var text = wishText();
@@ -1356,5 +1360,6 @@
         });
       })();
     </script>
-  </body>
+  <script>(function(){var v=new URLSearchParams(location.search).get("v");if(v){var a=document.createElement("a");a.href=v;a.target="_blank";a.textContent="🎥 Video dekho";a.style.cssText="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#e91e63;color:#fff;padding:14px 28px;border-radius:30px;font-weight:bold;z-index:9999;text-decoration:none";document.body.appendChild(a);}})();</script>
+</body>
 </html>
