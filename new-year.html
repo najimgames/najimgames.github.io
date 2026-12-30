@@ -1298,15 +1298,26 @@
         }
         /* Instagram / Facebook / SMS: link ko roko mat, app khulne do —
            bas usi tap ke saath message copy kar do paste ke liye. */
-        [["shareInstagram", "Instagram"], ["shareSnapchat", "Snapchat"], ["shareFacebook", "Facebook"],
-         ["shareSms", "SMS"]].forEach(function (pair) {
-          document.getElementById(pair[0]).addEventListener("click", function () {
-            copyWish(function (copied) {
-              showToast(copied
-                ? "Message copy ho gaya \u2014 " + pair[1] + " me paste karke bhej do"
-                : pair[1] + " khul raha hai \u2014 message upar se long-press karke copy kar lena");
-            });
+        [["shareInstagram", "Instagram"], ["shareSnapchat", "Snapchat"], ["shareFacebook", "Facebook"]].forEach(function (pair) {
+          document.getElementById(pair[0]).addEventListener("click", function (e) {
+            e.preventDefault();
+            var text = wishText();
+            if (navigator.share) {
+              navigator.share({ title: "Happy New Year Gift", text: text, url: giftUrl() }).catch(function (err) {
+                if (!err || err.name !== "AbortError") copyWish(function (c) {
+                  showToast(c ? "Message copy ho gaya \u2014 " + pair[1] + " me paste karke bhej do" : "Copy nahi hua, dobara try karo");
+                });
+              });
+            } else {
+              copyWish(function (c) {
+                showToast(c ? "Message copy ho gaya \u2014 " + pair[1] + " khul raha hai, paste karke bhej do" : pair[1] + " khul raha hai");
+                window.open(document.getElementById(pair[0]).href, "_blank");
+              });
+            }
           });
+        });
+        document.getElementById("shareSms").addEventListener("click", function () {
+          copyWish(function () {});
         });
         function closeShareSheet() { shareSheet.classList.remove("show"); }
         document.querySelectorAll(".js-share").forEach(function (btn) {
