@@ -1303,22 +1303,14 @@
         }
         /* Instagram / Facebook / SMS: link ko roko mat, app khulne do —
            bas usi tap ke saath message copy kar do paste ke liye. */
-        [["shareInstagram", "Instagram"], ["shareSnapchat", "Snapchat"], ["shareFacebook", "Facebook"]].forEach(function (pair) {
+        [["shareInstagram", "Instagram", "instagram://direct/inbox", "https://www.instagram.com/direct/inbox/"],
+         ["shareSnapchat", "Snapchat", "snapchat://", "https://www.snapchat.com/"],
+         ["shareFacebook", "Facebook", "fb://", "https://www.facebook.com/"]].forEach(function (pair) {
           document.getElementById(pair[0]).addEventListener("click", function (e) {
             e.preventDefault();
-            var text = wishText();
-            if (navigator.share) {
-              navigator.share({ title: "Happy New Year Gift", text: text, url: giftUrl() }).catch(function (err) {
-                if (!err || err.name !== "AbortError") copyWish(function (c) {
-                  showToast(c ? "Message copy ho gaya \u2014 " + pair[1] + " me paste karke bhej do" : "Copy nahi hua, dobara try karo");
-                });
-              });
-            } else {
-              copyWish(function (c) {
-                showToast(c ? "Message copy ho gaya \u2014 " + pair[1] + " khul raha hai, paste karke bhej do" : pair[1] + " khul raha hai");
-                window.open(document.getElementById(pair[0]).href, "_blank");
-              });
-            }
+            copyWish(function () {});
+            showToast("Message copy ho gaya - " + pair[1] + " me paste karke bhej do");
+            window.location.href = pair[2];
           });
         });
         document.getElementById("shareSms").addEventListener("click", function () {
