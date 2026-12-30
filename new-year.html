@@ -598,6 +598,9 @@
           <a class="share-opt" id="shareInstagram" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/direct/inbox/">
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="gIg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".32" stop-color="#fa7e1e"/><stop offset=".58" stop-color="#d62976"/><stop offset=".82" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#gIg)"/><rect x="13.5" y="13.5" width="21" height="21" rx="6.5" fill="none" stroke="#fff" stroke-width="2.7"/><circle cx="24" cy="24" r="4.8" fill="none" stroke="#fff" stroke-width="2.7"/><circle cx="31.6" cy="16.4" r="1.8" fill="#fff"/></svg></span>Instagram
           </a>
+          <a class="share-opt" id="shareSnapchat" target="_blank" rel="noopener noreferrer" href="https://www.snapchat.com/">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#FFFC00"/><circle cx="24" cy="24" r="11" fill="#fff" stroke="#000" stroke-width="2"/></svg></span>Snapchat
+          </a>
           <a class="share-opt" id="shareFacebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/">
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="gFb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b8bf5"/><stop offset="1" stop-color="#1167d8"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gFb)"/><path fill="#fff" d="M27.2 38.5V27.6h-3.7v-4.4h3.7v-3.2c0-3.7 2.2-5.7 5.6-5.7 1.6 0 3 .12 3.4.17v3.9h-2.35c-1.85 0-2.2.87-2.2 2.16v2.77h4.4l-.57 4.4h-3.83v10.9z"/></svg></span>Facebook
           </a>
@@ -614,7 +617,7 @@
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="gCopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c766"/><stop offset="1" stop-color="#a97e1c"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gCopy)"/><rect x="18" y="12" width="17" height="21" rx="3" fill="rgba(255,255,255,.5)"/><rect x="13" y="16" width="17" height="21" rx="3" fill="#fff"/><path d="M17.5 22.5h8M17.5 27h8M17.5 31.5h5" stroke="#a97e1c" stroke-width="2.2" stroke-linecap="round"/></svg></span>Copy karo
           </button>
         </div>
-        <p class="share-note">Instagram / Facebook par message copy hokar app khulega — wahan paste karke bhej dena.</p>
+        <p class="share-note">Instagram / Snapchat / Facebook par message copy hokar app khulega — wahan paste karke bhej dena.</p>
         <button class="btn btn-share-close" id="shareClose" type="button">Band karo</button>
       </div>
     </div>
@@ -1239,8 +1242,8 @@
           var who = toName.value.trim();
           var from = fromName.value.trim() || "Najim";
           return who
-            ? "\u{1F381} Happy New Year " + who + "! \u{1F389} Naya saal tumhare liye dher saari khushiyan, sehat aur kamyabi lekar aaye. \u2014 " + from + " ki taraf se \u2764\uFE0F "+giftUrl()+"
-            : "\u{1F381} Happy New Year! \u{1F389} Naya saal tumhare liye dher saari khushiyan, sehat aur kamyabi lekar aaye. \u2014 " + from + " ki taraf se \u2764\uFE0F "+giftUrl()+";
+            ? "\u{1F381} Happy New Year " + who + "! \u{1F389} Naya saal tumhare liye dher saari khushiyan, sehat aur kamyabi lekar aaye. \u2014 " + from + " ki taraf se \u2764\uFE0F "+giftUrl()
+            : "\u{1F381} Happy New Year! \u{1F389} Naya saal tumhare liye dher saari khushiyan, sehat aur kamyabi lekar aaye. \u2014 " + from + " ki taraf se \u2764\uFE0F "+giftUrl();
         }
         /* Har app ka asli share link, message pehle se likha hua.
            IMPORTANT: bahar wale links par target="_blank" hai — page ek
@@ -1295,7 +1298,7 @@
         }
         /* Instagram / Facebook / SMS: link ko roko mat, app khulne do —
            bas usi tap ke saath message copy kar do paste ke liye. */
-        [["shareInstagram", "Instagram"], ["shareFacebook", "Facebook"],
+        [["shareInstagram", "Instagram"], ["shareSnapchat", "Snapchat"], ["shareFacebook", "Facebook"],
          ["shareSms", "SMS"]].forEach(function (pair) {
           document.getElementById(pair[0]).addEventListener("click", function () {
             copyWish(function (copied) {
@@ -1321,7 +1324,7 @@
         document.getElementById("nativeShareBtn").addEventListener("click", function () {
           var text = wishText();
           if (navigator.share) {
-            navigator.share({ title: "Happy New Year Gift", text: text }).then(function () {
+            navigator.share({ title: "Happy New Year Gift", text: text, url: giftUrl() }).then(function () {
               closeShareSheet();
             }).catch(function (err) {
               if (!err || err.name !== "AbortError") {
