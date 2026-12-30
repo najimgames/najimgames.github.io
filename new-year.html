@@ -485,6 +485,11 @@
         .celebrate .rays { animation: none; }
         .share-panel { animation: none; }
       }
+
+      /* Share buttons cut na hon - halka upar */
+      main { padding-bottom: calc(44px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) !important; }
+      .share-wrap { margin-top: 6px !important; margin-bottom: 26px; position: relative; z-index: 6; }
+      .share-hint { margin-bottom: 4px; }
     </style>
   </head>
   <body>
